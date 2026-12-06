@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Lab · ElectroLearn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0e1321; --surface:rgba(22,27,42,.72); --panel:rgba(22,27,42,.8); --inset:#080e1c; --border:rgba(59,73,75,.3); --cyan:#00f0ff; --purple:#d0bcff; --text:#dbfcff; --muted:#b9cacb; --on-cyan:#00363a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:14px; line-height:20px; }
+  a { color:inherit; text-decoration:none; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; backdrop-filter:blur(16px); }
+  .label { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.55px; text-transform:uppercase; color:var(--muted); }
+
+  header { background:rgba(14,19,33,.75); backdrop-filter:blur(12px); position:sticky; top:0; z-index:10; box-shadow:0 4px 6px -4px rgba(0,240,255,.05); }
+  .nav { max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:12px 32px; gap:24px; }
+  .brand { display:flex; align-items:center; gap:10px; font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; letter-spacing:-.5px; }
+  .brand .logo { width:36px; height:36px; border-radius:8px; background:rgba(0,240,255,.15); border:1px solid rgba(0,240,255,.4); display:grid; place-items:center; color:var(--cyan); }
+  .brand svg { width:24px; height:24px; }
+  .menu { display:flex; gap:28px; }
+  .menu a { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--muted); padding-bottom:6px; }
+  .menu a.active { color:var(--cyan); font-weight:700; border-bottom:2px solid var(--cyan); }
+  .pill { background:linear-gradient(90deg,#00f0ff,#00dbe9); color:var(--on-cyan); font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; padding:8px 16px; border-radius:8px; border:0; }
+
+  main { max-width:1600px; margin:0 auto; padding:20px 24px; display:flex; flex-direction:column; gap:20px; }
+  .strip { display:flex; justify-content:space-between; align-items:center; padding:15px 21px; gap:12px; flex-wrap:wrap; }
+  .strip .title { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .badge { background:rgba(0,240,255,.15); border:1px solid rgba(0,240,255,.4); color:var(--cyan); border-radius:9999px; padding:5px 11px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.55px; }
+  .head-title { font-family:'Poppins',sans-serif; font-weight:600; font-size:20px; color:#dde2f6; }
+  .status-dot { display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+  .dot { width:8px; height:8px; border-radius:9999px; background:var(--cyan); display:inline-block; }
+  .dot.off { background:#849495; }
+
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:20px; align-items:start; }
+  .side-left { grid-column:span 3; padding:17px; display:flex; flex-direction:column; gap:12px; }
+  .center { grid-column:4 / span 6; padding:17px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .side-right { grid-column:span 3; padding:17px; display:flex; flex-direction:column; gap:16px; }
+
+  .lab-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(59,73,75,.25); padding-bottom:9px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; }
+  .lab-list { display:flex; flex-direction:column; gap:6px; max-height:620px; overflow:auto; padding-right:4px; }
+  .lab-item { display:flex; justify-content:space-between; align-items:center; gap:8px; background:none; border:1px solid transparent; border-radius:8px; padding:11px 13px; text-align:left; width:100%; }
+  .lab-item:hover { background:rgba(255,255,255,.03); }
+  .lab-item .num { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-right:10px; }
+  .lab-item .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lab-item.active { background:rgba(0,240,255,.1); border-left:4px solid var(--cyan); border-color:var(--cyan); }
+  .lab-item.active .num, .lab-item.active .name { color:var(--cyan); font-weight:600; }
+  .tier { font-family:'JetBrains Mono',monospace; font-size:11px; padding:2px 8px; border-radius:9999px; white-space:nowrap; }
+  .tier.Beginner { background:#2f3444; color:var(--muted); }
+  .tier.Intermediate { background:rgba(87,27,193,.3); border:1px solid rgba(208,188,255,.3); color:var(--purple); }
+  .tier.Advanced { background:rgba(147,0,10,.4); border:1px solid rgba(255,180,171,.3); color:#ffb4ab; }
+
+  .toolbar { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(59,73,75,.25); padding-bottom:13px; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { background:#242a39; border:1px solid rgba(59,73,75,.4); border-radius:8px; padding:7px 14px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+  .btn.primary { background:linear-gradient(90deg,#00f0ff,#00dbe9); color:var(--on-cyan); font-weight:700; border:0; }
+  .btn:hover { filter:brightness(1.1); }
+
+  .canvas-wrap { background:var(--inset); border:1px solid rgba(59,73,75,.4); border-radius:12px; overflow:hidden; }
+  #scope { display:block; width:100%; height:300px; }
+
+  .controls { background:var(--panel); border:1px solid rgba(59,73,75,.25); border-radius:12px; padding:17px; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .controls .full { grid-column:1 / -1; }
+  .ctl-head { display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .ctl-head b { font-weight:700; color:var(--cyan); }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:9999px; background:#242a39; outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px rgba(0,240,255,.6); cursor:pointer; }
+  input[type=range]::-moz-range-thumb { width:16px; height:16px; border:0; border-radius:50%; background:var(--cyan); cursor:pointer; }
+  .seg { display:inline-flex; flex-wrap:wrap; background:var(--inset); border:1px solid rgba(59,73,75,.3); border-radius:8px; padding:4px; gap:2px; }
+  .seg button { background:none; border:1px solid transparent; border-radius:6px; padding:5px 12px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+  .seg button.on { background:rgba(0,240,255,.2); border-color:rgba(0,240,255,.4); color:var(--cyan); font-weight:700; }
+  .actions { display:flex; gap:8px; }
+
+  .metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .metric { background:var(--inset); border:1px solid rgba(59,73,75,.3); border-radius:8px; padding:13px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .metric .v { font-family:'Poppins',sans-serif; font-weight:600; font-size:18px; line-height:26px; overflow-wrap:anywhere; }
+  .concept { background:var(--panel); border:1px solid rgba(59,73,75,.25); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:10px; }
+  .concept h3 { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; }
+  .concept p { font-size:14px; line-height:22px; color:var(--muted); }
+  .concept b { color:var(--cyan); font-weight:600; }
+
+  .console { padding:17px; display:flex; flex-direction:column; gap:12px; }
+  .console-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(59,73,75,.25); padding-bottom:11px; flex-wrap:wrap; gap:12px; }
+  .console-head .t { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; }
+  .tabs { display:flex; gap:8px; }
+  .tabs button { background:none; border:1px solid transparent; border-radius:6px; padding:5px 13px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+  .tabs button.on { background:rgba(0,240,255,.15); border-color:rgba(0,240,255,.4); color:var(--cyan); font-weight:700; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .step { background:rgba(8,14,28,.7); border:1px solid rgba(59,73,75,.25); border-radius:8px; padding:22px 15px 15px; display:flex; flex-direction:column; gap:7px; }
+  .step .n { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--cyan); }
+  .step p { color:var(--text); font-size:14px; }
+  .results { font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted); line-height:22px; white-space:pre-wrap; }
+
+  .read-link { display:inline-block; margin-top:4px; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--cyan); }
+  .read-link:hover { text-decoration:underline; }
+  footer { background:var(--inset); border-top:1px solid rgba(59,73,75,.2); margin-top:20px; }
+  .foot { max-width:1280px; margin:0 auto; padding:32px; display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; color:var(--muted); }
+  .foot a { margin-left:20px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#161b2a; border:1px solid rgba(0,240,255,.4); padding:10px 18px; border-radius:10px; font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50; }
+
+  @media (max-width:1100px) {
+    .side-left,.center,.side-right { grid-column:1 / -1; }
+    .steps { grid-template-columns:1fr; }
+    .menu { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+      ElectroLearn
+    </a>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="index.html#articles">Articles</a>
+      <a class="active" href="virtual_lab.html">Virtual Lab</a>
+      <a href="games.html">Games</a>
+      <a href="index.html#about">About Us</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <button class="pill" onclick="toast('Google sign-in is not set up yet')">Continue with Google</button>
+  </div>
+</header>
+
+<main>
+  <div class="panel strip">
+    <div class="title">
+      <span class="badge" id="labBadge">LAB 01 // ACTIVE</span>
+      <span class="head-title" id="labTitle"></span>
+    </div>
+    <span class="status-dot"><span class="dot" id="runDot"></span><span id="runText">Simulation Running</span></span>
+  </div>
+
+  <div class="grid">
+    <aside class="panel side-left">
+      <div class="lab-head"><span>&#9878; Lab Modules (13)</span><span class="label">v2.4</span></div>
+      <div class="lab-list" id="labList"></div>
+    </aside>
+
+    <section class="panel center">
+      <div class="toolbar">
+        <div class="btns">
+          <button class="btn primary" id="playBtn">&#9655; Play</button>
+          <button class="btn" id="pauseBtn">&#10074;&#10074; Pause</button>
+          <button class="btn" id="resetBtn">&#8635; Reset</button>
+        </div>
+        <div class="btns" id="labActions"></div>
+      </div>
+      <div class="canvas-wrap"><canvas id="scope"></canvas></div>
+      <div class="controls" id="controls"></div>
+    </section>
+
+    <aside class="panel side-right">
+      <div class="lab-head"><span>&#9881; Live Telemetry</span></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="concept" id="concept"></div>
+    </aside>
+  </div>
+
+  <section class="panel console">
+    <div class="console-head">
+      <span class="t">&#9635; Experiment Console</span>
+      <div class="tabs" id="tabs">
+        <button class="on" data-tab="instr">Instructions</button>
+        <button data-tab="live">Live Results</button>
+        <button data-tab="exp">Expected Outcome</button>
+      </div>
+    </div>
+    <div class="steps" id="tab-instr"></div>
+    <div class="results" id="tab-live" style="display:none"></div>
+    <div class="results" id="tab-exp" style="display:none"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <div class="brand" style="font-size:20px">ElectroLearn</div>
+      <div style="margin-top:8px">&copy; 2025 ElectroLearn. Understand Electronics. Experiment. Innovate.</div>
+    </div>
+    <div>
+      <a href="index.html">Home</a><a href="index.html#articles">Articles</a><a href="virtual_lab.html">Virtual Lab</a><a href="index.html#about">About Us</a><a href="index.html#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var CY = '#00f0ff', PU = '#d0bcff', TX = '#dbfcff', MU = '#b9cacb', GR = '#849495';
+  var MONO = 'JetBrains Mono, monospace';
+
+  // ---------- drawing helpers ----------
+  function txt(c, s, x, y, col, sz, al) {
+    c.fillStyle = col; c.font = (sz || 11) + 'px ' + MONO; c.textAlign = al || 'left'; c.textBaseline = 'middle';
+    c.fillText(s, x, y);
+  }
+  function rect(c, x, y, w, h, stroke, fill, r) {
+    c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r || 6); else c.rect(x, y, w, h);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1.5; c.stroke(); }
+  }
+  function line(c, x1, y1, x2, y2, col, w, dash) {
+    c.beginPath(); c.setLineDash(dash || []); c.strokeStyle = col; c.lineWidth = w || 2;
+    c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
+  }
+  function axes(c, x0, y0, pw, ph, xl, yl) {
+    line(c, x0, y0 + ph, x0 + pw, y0 + ph, GR, 1); line(c, x0, y0, x0, y0 + ph, GR, 1);
+    txt(c, xl, x0 + pw / 2, y0 + ph + 22, MU, 11, 'center');
+    c.save(); c.translate(x0 - 30, y0 + ph / 2); c.rotate(-Math.PI / 2); txt(c, yl, 0, 0, MU, 11, 'center'); c.restore();
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmt(n, d) { return (+n).toFixed(d === undefined ? 1 : d); }
+  function sci(n) { return n.toExponential(1); }
+
+  // ---------- lab definitions ----------
+  // ---------- shared helpers for the new labs ----------
+  var DIG_COL = ['#111111', '#8b4513', '#d32f2f', '#ff8f00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#9e9e9e', '#eeeeee'];
+  var COLOR_NAMES = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'gray', 'white'];
+  function fmtI(I) { return I >= 1 ? fmt(I, 2) + ' A' : fmt(I * 1000, 1) + ' mA'; }
+  function fmtOhm(R) {
+    if (R >= 1e6) return +(R / 1e6).toPrecision(3) + ' MΩ';
+    if (R >= 1e3) return +(R / 1e3).toPrecision(3) + ' kΩ';
+    return +R.toPrecision(3) + ' Ω';
+  }
+  function fmtTime(sec) { return sec >= 1 ? fmt(sec, 2) + ' s' : fmt(sec * 1e3, 1) + ' ms'; }
+  function nearestE12(R) {
+    var e = Math.pow(10, Math.floor(Math.log10(R))), m = R / e;
+    var vals = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2, 10], best = 1, bd = 1e9;
+    vals.forEach(function (v) { var d = Math.abs(Math.log(m) - Math.log(v)); if (d < bd) { bd = d; best = v; } });
+    return best * e;
+  }
+  // dots that travel around a rectangular loop (x0..x1, top..bot)
+  function loopDots(c, x0, x1, top, bot, t, speed, n, col) {
+    var a = x1 - x0, b = bot - top, L = 2 * a + 2 * b;
+    for (var k = 0; k < n; k++) {
+      var d = ((t * speed + k / n) % 1) * L, x, y;
+      if (d < a) { x = x0 + d; y = top; }
+      else if (d < a + b) { x = x1; y = top + (d - a); }
+      else if (d < 2 * a + b) { x = x1 - (d - a - b); y = bot; }
+      else { x = x0; y = bot - (d - 2 * a - b); }
+      c.fillStyle = col; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill();
+    }
+  }
+
+  var LABS = [
+
+    // 1. Semiconductor
+    {
+      name: 'Semiconductor Lab', tier: 'Beginner', title: 'Semiconductor Lab — Doping & Temperature',
+      init: function () { return { T: 300, dop: 'n' }; },
+      controls: [
+        { t: 'range', k: 'T', label: 'Temperature', min: 100, max: 500, step: 5, unit: ' K' },
+        { t: 'toggle', k: 'dop', label: 'Doping', opts: [['n', 'N-type'], ['p', 'P-type'], ['none', 'Intrinsic']] }
+      ],
+      carriers: function (s) {
+        var ni = 1e10 * Math.pow(s.T / 300, 1.5) * Math.exp(-0.6 / (2 * 8.617e-5) * (1 / s.T - 1 / 300));
+        var n, p;
+        if (s.dop === 'n') { n = 1e15; p = ni * ni / n; }
+        else if (s.dop === 'p') { p = 1e15; n = ni * ni / p; }
+        else { n = ni; p = ni; }
+        return { n: n, p: p, ni: ni };
+      },
+      metrics: function (s) {
+        var r = this.carriers(s);
+        return [['Electrons (n)', sci(r.n) + ' cm⁻³', CY], ['Holes (p)', sci(r.p) + ' cm⁻³', PU],
+                ['Intrinsic ni', sci(r.ni) + ' cm⁻³', TX], ['Dominant', s.dop === 'n' ? 'Electrons' : s.dop === 'p' ? 'Holes' : 'Both', CY]];
+      },
+      draw: function (c, w, h, s, t) {
+        var r = this.carriers(s), cols = 9, rows = 5, gx = w / (cols + 1), gy = h / (rows + 1);
+        var ne = clamp(Math.round(Math.log10(r.n) - 9), 0, 40), np = clamp(Math.round(Math.log10(r.p) - 9), 0, 40);
+        for (var i = 0; i < rows; i++) for (var j = 0; j < cols; j++) {
+          c.fillStyle = '#3b494b'; c.beginPath(); c.arc(gx * (j + 1), gy * (i + 1), 5, 0, 7); c.fill();
+        }
+        for (var k = 0; k < ne; k++) {
+          var ex = gx * ((k * 37) % cols + 1) + 14 * Math.sin(t + k), ey = gy * ((k * 13) % rows + 1) + 10 * Math.cos(t + k);
+          c.fillStyle = CY; c.beginPath(); c.arc(ex, ey, 6, 0, 7); c.fill(); txt(c, '−', ex, ey, '#080e1c', 10, 'center');
+        }
+        for (var m = 0; m < np; m++) {
+          var hx = gx * ((m * 29 + 3) % cols + 1), hy = gy * ((m * 17 + 2) % rows + 1);
+          c.strokeStyle = PU; c.lineWidth = 2; c.beginPath(); c.arc(hx, hy, 6, 0, 7); c.stroke();
+        }
+        txt(c, 'Silicon lattice · ● electron  ○ hole', 12, h - 14, MU, 11);
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p><b>Doping</b> adds impurities to silicon. Phosphorus adds extra electrons (N-type); boron leaves holes (P-type). Heat creates extra pairs in pure silicon.</p>',
+      instr: ['Set doping to N-type and note the many electrons (cyan) and few holes.', 'Raise temperature and watch intrinsic carriers grow.', 'Switch to P-type and see holes become the majority carrier.'],
+      expected: 'N-type: electrons ≫ holes. P-type: holes ≫ electrons. Higher temperature increases minority carriers in every case.',
+      live: function (s) { var r = this.carriers(s); return 'T = ' + s.T + ' K\nn = ' + sci(r.n) + ' cm⁻³\np = ' + sci(r.p) + ' cm⁻³\nn·p = ' + sci(r.n * r.p) + ' cm⁻⁶  (equals ni² = ' + sci(r.ni * r.ni) + ')'; }
+    },
+
+    // 2. AC & DC (original lab)
+    {
+      name: 'AC & DC Lab', tier: 'Beginner', title: 'AC & DC Lab — Alternating vs. Direct Current',
+      init: function () { return { V: 12, F: 60, mode: 'ac' }; },
+      controls: [
+        { t: 'range', k: 'V', label: 'Peak Voltage', min: 1, max: 24, step: 0.5, unit: ' V' },
+        { t: 'range', k: 'F', label: 'Frequency', min: 1, max: 120, step: 1, unit: ' Hz' },
+        { t: 'toggle', k: 'mode', label: 'Mode', opts: [['ac', 'AC Sine'], ['dc', 'DC Steady'], ['cmp', 'Compare']] }
+      ],
+      metrics: function (s) {
+        return [['Voltage', fmt(s.V) + ' V', CY], ['Current', fmt(s.V * 10) + ' mA', PU],
+                ['Frequency', s.F + ' Hz', TX], ['Status', s.mode === 'dc' ? 'DC Steady' : s.mode === 'cmp' ? 'Comparing' : 'Active', CY]];
+      },
+      draw: function (c, w, h, s, t) {
+        var mid = h / 2, amp = (h / 2 - 30) * (s.V / 24), ph = s.F / 60;
+        c.strokeStyle = 'rgba(0,240,255,.1)'; c.lineWidth = 1;
+        for (var gx = 0; gx <= 8; gx++) line(c, gx * w / 8, 0, gx * w / 8, h, 'rgba(0,240,255,.08)', 1);
+        for (var gy = 0; gy <= 4; gy++) line(c, 0, gy * h / 4, w, gy * h / 4, 'rgba(0,240,255,.08)', 1);
+        line(c, 0, mid, w, mid, 'rgba(185,202,203,.25)', 1, [4, 4]);
+        function trace(fn, col) {
+          c.strokeStyle = col; c.lineWidth = 2.5; c.shadowColor = col; c.shadowBlur = 8; c.beginPath();
+          for (var x = 0; x <= w; x += 2) {
+            var p = (x / w) * 3 * 2 * Math.PI + t * ph * 2 * Math.PI;
+            var y = mid - fn(p); if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.stroke(); c.shadowBlur = 0;
+        }
+        if (s.mode === 'ac') trace(function (p) { return amp * Math.sin(p); }, CY);
+        else if (s.mode === 'dc') { c.strokeStyle = PU; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, mid - amp); c.lineTo(w, mid - amp); c.stroke(); }
+        else {
+          trace(function (p) { return amp * Math.sin(p); }, CY);
+          line(c, 0, mid - amp, w, mid - amp, PU, 2, [8, 6]);
+        }
+        txt(c, 'CH1: AC (cyan)', 12, 14, CY, 11); txt(c, 'CH2: DC (purple)', 150, 14, PU, 11);
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p><b>AC</b> reverses direction periodically as a sine wave; household outlets use it because transformers can step it up or down. <b>DC</b> flows one way at a steady voltage.</p>',
+      instr: ['Select AC Sine mode and observe the cyan wave oscillate above and below 0 V.', 'Raise Frequency to see more cycles per second, or raise Voltage to grow the amplitude.', 'Switch to Compare to contrast the AC wave with the flat DC line.'],
+      expected: 'AC alternates between +V and −V at the set frequency (60 cycles/s at 60 Hz). DC stays at a constant level. Current = V ÷ 100 Ω.',
+      live: function (s) { return 'Peak: ' + fmt(s.V) + ' V\nRMS: ' + fmt(s.V / Math.SQRT2, 2) + ' V\nFrequency: ' + s.F + ' Hz\nPeriod: ' + fmt(1000 / s.F, 2) + ' ms'; }
+    },
+
+    // 3. Diode
+    {
+      name: 'Diode Lab', tier: 'Beginner', title: 'Diode Lab — I-V Characteristic',
+      init: function () { return { V: 0.6 }; },
+      controls: [{ t: 'range', k: 'V', label: 'Applied Voltage', min: -2, max: 0.8, step: 0.02, unit: ' V' }],
+      current: function (v) { return 1e-9 * (Math.exp(v / (1.9 * 0.02585)) - 1) * 1e3; }, // mA
+      metrics: function (s) {
+        var I = this.current(s.V);
+        var st = s.V < 0 ? 'Reverse (blocking)' : s.V < 0.6 ? 'Below knee' : 'Conducting';
+        return [['Voltage', fmt(s.V, 2) + ' V', CY], ['Current', (I >= 0 ? fmt(I, 3) : '≈ 0') + ' mA', PU], ['Bias', s.V < 0 ? 'Reverse' : 'Forward', TX], ['Region', st, CY]];
+      },
+      draw: function (c, w, h, s) {
+        var x0 = 60, y0 = 24, pw = w - 90, ph = h - 70;
+        function X(v) { return x0 + (v + 2) / 2.8 * pw; }
+        function Y(i) { return y0 + ph - clamp(i, 0, 15) / 15 * ph; }
+        axes(c, x0, y0, pw, ph, 'Voltage (V)', 'Current (mA)');
+        txt(c, '0 mA', x0 - 6, Y(0), MU, 10, 'right'); txt(c, '15', x0 - 6, Y(15), MU, 10, 'right');
+        c.strokeStyle = CY; c.lineWidth = 2.5; c.beginPath();
+        for (var v = -2; v <= 0.8; v += 0.02) { var I = this.current(v); if (v === -2) c.moveTo(X(v), Y(I)); else c.lineTo(X(v), Y(I)); }
+        c.stroke();
+        var Im = this.current(s.V);
+        c.fillStyle = PU; c.beginPath(); c.arc(X(s.V), Y(Im), 6, 0, 7); c.fill();
+        txt(c, 'Vf = ' + fmt(s.V, 2) + ' V', X(s.V), Y(Im) - 16, PU, 11, 'center');
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>A <b>diode</b> conducts only in the forward direction. Current stays tiny until about 0.6–0.7 V (the knee), then rises steeply.</p>',
+      instr: ['Set the voltage to 0.5 V. Current is almost zero: the diode is off.', 'Raise it past 0.7 V and watch current climb on the curve.', 'Set a negative voltage to see reverse blocking.'],
+      expected: 'Forward bias above the knee (~0.6–0.7 V) conducts strongly. Reverse bias blocks, with only a microamp-scale leakage.',
+      live: function (s) { return 'Vf = ' + fmt(s.V, 2) + ' V\nI = ' + sci(this.current(s.V) / 1000) + ' A\nIs = 1e-9 A, n = 1.9, Vt = 25.85 mV'; }
+    },
+
+    // 4. Transistor
+    {
+      name: 'Transistor Lab', tier: 'Intermediate', title: 'Transistor Lab — NPN Common-Emitter',
+      init: function () { return { Vb: 0.8, beta: 100 }; },
+      controls: [
+        { t: 'range', k: 'Vb', label: 'Base Voltage (Vb)', min: 0, max: 1.2, step: 0.01, unit: ' V' },
+        { t: 'range', k: 'beta', label: 'Current Gain (β)', min: 50, max: 300, step: 10, unit: '' }
+      ],
+      calc: function (s) {
+        var Ib = Math.max(0, s.Vb - 0.7) / 10000;           // Rb = 10 kΩ
+        var Ic = Math.min(s.beta * Ib, (9 - 0.2) / 1000);   // Vcc = 9 V, Rc = 1 kΩ
+        var Vce = 9 - Ic * 1000;
+        var mode = Ib <= 0 ? 'Cutoff' : (Vce <= 0.25 ? 'Saturation' : 'Active');
+        return { Ib: Ib, Ic: Ic, Vce: Vce, mode: mode };
+      },
+      metrics: function (s) {
+        var r = this.calc(s);
+        return [['Base I (Ib)', fmt(r.Ib * 1e6, 1) + ' µA', CY], ['Collector I', fmt(r.Ic * 1e3, 2) + ' mA', PU],
+                ['Vce', fmt(r.Vce, 2) + ' V', TX], ['Mode', r.mode, CY]];
+      },
+      draw: function (c, w, h, s) {
+        var r = this.calc(s), cx = 150, cy = h / 2;
+        // transistor symbol
+        c.strokeStyle = TX; c.lineWidth = 2.5;
+        line(c, cx - 20, cy - 40, cx - 20, cy + 40, TX, 3);
+        line(c, cx - 60, cy, cx - 20, cy, TX, 2);
+        line(c, cx - 20, cy - 20, cx + 30, cy - 50, TX, 2);
+        line(c, cx - 20, cy + 20, cx + 30, cy + 50, TX, 2);
+        line(c, cx + 30, cy - 50, cx + 30, cy - 90, TX, 2);
+        line(c, cx + 30, cy + 50, cx + 30, cy + 90, TX, 2);
+        line(c, cx + 30, cy - 90, cx + 30, cy - 110, CY, 2);
+        txt(c, 'B', cx - 70, cy, MU, 11, 'right'); txt(c, 'C', cx + 40, cy - 80, MU, 11);
+        txt(c, 'E', cx + 40, cy + 80, MU, 11); txt(c, 'Vcc 9 V', cx + 30, cy - 120, CY, 11, 'center');
+        txt(c, 'Rb 10kΩ', cx - 110, cy - 60, MU, 10); txt(c, 'Rc 1kΩ', cx + 60, cy - 70, MU, 10);
+        // bars
+        var bx = w * 0.55, bw = w * 0.4;
+        function bar(y, label, val, max, col, unit) {
+          txt(c, label, bx, y, MU, 11);
+          rect(c, bx, y + 12, bw, 14, null, '#242a39', 4);
+          rect(c, bx, y + 12, bw * clamp(val / max, 0, 1), 14, null, col, 4);
+          txt(c, unit, bx + bw, y, col, 11, 'right');
+        }
+        bar(h * 0.18, 'Base current', r.Ib * 1e6, 50, CY, fmt(r.Ib * 1e6, 1) + ' µA');
+        bar(h * 0.42, 'Collector current', r.Ic * 1e3, 9, PU, fmt(r.Ic * 1e3, 2) + ' mA');
+        bar(h * 0.66, 'Vce (9 V max)', r.Vce, 9, TX, fmt(r.Vce, 2) + ' V');
+        txt(c, 'Mode: ' + r.mode, bx, h * 0.88, CY, 12);
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>A small <b>base current</b> controls a much larger <b>collector current</b>: Ic ≈ β × Ib. When Ic pushes the collector near ground, the transistor is in <b>saturation</b>.</p>',
+      instr: ['Set Vb below 0.7 V: the transistor is in cutoff, no current flows.', 'Raise Vb and watch Ib and Ic rise together.', 'Raise β to 300 and Vb to 1.2 V to drive the transistor into saturation.'],
+      expected: 'Cutoff below ~0.7 V. Active region: Ic = β·Ib. Saturation: Vce drops to about 0.2 V and Ic stops increasing.',
+      live: function (s) { var r = this.calc(s); return 'Vb = ' + fmt(s.Vb, 2) + ' V\nIb = ' + fmt(r.Ib * 1e6, 1) + ' µA\nIc = ' + fmt(r.Ic * 1e3, 2) + ' mA (β = ' + s.beta + ')\nVce = ' + fmt(r.Vce, 2) + ' V\nMode: ' + r.mode; }
+    },
+
+    // 5. Digital Electronics (D flip-flop)
+    {
+      name: 'Digital Electronics Lab', tier: 'Intermediate', title: 'Digital Electronics Lab — D Flip-Flop',
+      init: function () { return { D: 0, Q: 0, edges: 0, hist: [] }; },
+      controls: [
+        { t: 'toggle', k: 'D', label: 'Input D', opts: [[0, '0'], [1, '1']] }
+      ],
+      actions: [
+        { label: 'Clock pulse', fn: function (s) { s.Q = s.D; s.edges++; s.hist.push(s.Q); if (s.hist.length > 8) s.hist.shift(); } },
+        { label: 'Reset Q', fn: function (s) { s.Q = 0; s.hist.push(0); if (s.hist.length > 8) s.hist.shift(); } }
+      ],
+      metrics: function (s) {
+        return [['Input D', String(s.D), CY], ['Output Q', String(s.Q), PU], ['Q̄', String(1 - s.Q), TX], ['Clock edges', String(s.edges), CY]];
+      },
+      draw: function (c, w, h, s) {
+        var cx = w / 2, cy = h / 2 - 20;
+        rect(c, cx - 90, cy - 70, 180, 140, CY, 'rgba(0,240,255,.05)', 10);
+        txt(c, 'D FLIP-FLOP', cx, cy - 50, MU, 11, 'center');
+        txt(c, 'D', cx - 110, cy - 30, TX, 12, 'right'); line(c, cx - 110, cy - 30, cx - 90, cy - 30, TX, 2);
+        txt(c, '>', cx - 110, cy + 0, TX, 14, 'right'); line(c, cx - 110, cy, cx - 90, cy, TX, 2);
+        txt(c, 'Q', cx + 110, cy - 30, s.Q ? CY : GR, 12); line(c, cx + 90, cy - 30, cx + 110, cy - 30, s.Q ? CY : GR, 2);
+        txt(c, 'Q̄', cx + 110, cy + 20, s.Q ? GR : CY, 12); line(c, cx + 90, cy + 20, cx + 110, cy + 20, s.Q ? GR : CY, 2);
+        // LEDs
+        c.fillStyle = s.Q ? CY : '#242a39'; c.beginPath(); c.arc(cx + 150, cy - 30, 9, 0, 7); c.fill();
+        c.fillStyle = s.D ? CY : '#242a39'; c.beginPath(); c.arc(cx - 150, cy - 30, 9, 0, 7); c.fill();
+        // history
+        txt(c, 'Last Q values after each clock pulse:', 20, h - 56, MU, 11);
+        var hx = 20, hy = h - 30;
+        s.hist.forEach(function (v, i) { rect(c, hx + i * 36, hy - 12, 28, 24, v ? CY : GR, v ? 'rgba(0,240,255,.2)' : '#242a39', 4); txt(c, String(v), hx + i * 36 + 14, hy, TX, 12, 'center'); });
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>A <b>D flip-flop</b> is a 1-bit memory. On each <b>clock</b> edge it copies its D input into Q, and Q holds that value until the next edge.</p>',
+      instr: ['Set D = 1 and press Clock pulse. Q becomes 1.', 'Change D to 0 without pressing Clock. Q does not change.', 'Press Clock pulse again. Q now follows D = 0.'],
+      expected: 'Q changes only on a clock pulse and takes the value of D at that moment. Between pulses, Q holds its value.',
+      live: function (s) { return 'D = ' + s.D + '\nQ = ' + s.Q + '\nClock edges so far: ' + s.edges + '\nQ history (latest last): ' + (s.hist.join(' ') || 'none'); }
+    },
+
+    // 6. Logic Gates
+    {
+      name: 'Logic Gates Lab', tier: 'Intermediate', title: 'Logic Gates Lab — Truth Tables',
+      init: function () { return { A: 0, B: 0, gate: 'AND' }; },
+      controls: [
+        { t: 'toggle', k: 'A', label: 'Input A', opts: [[0, '0'], [1, '1']] },
+        { t: 'toggle', k: 'B', label: 'Input B', opts: [[0, '0'], [1, '1']] },
+        { t: 'toggle', k: 'gate', label: 'Gate', full: true, opts: [['AND', 'AND'], ['OR', 'OR'], ['NOT', 'NOT'], ['NAND', 'NAND'], ['NOR', 'NOR'], ['XOR', 'XOR']] }
+      ],
+      out: function (g, a, b) {
+        switch (g) {
+          case 'AND': return a & b; case 'OR': return a | b; case 'NOT': return 1 - a;
+          case 'NAND': return 1 - (a & b); case 'NOR': return 1 - (a | b); default: return a ^ b;
+        }
+      },
+      metrics: function (s) {
+        return [['Input A', String(s.A), CY], ['Input B', String(s.B), CY], ['Output', String(this.out(s.gate, s.A, s.B)), PU], ['Gate', s.gate, TX]];
+      },
+      draw: function (c, w, h, s) {
+        var cx = w / 2, cy = 120;
+        rect(c, cx - 60, cy - 40, 120, 80, CY, 'rgba(0,240,255,.05)', 12);
+        txt(c, s.gate, cx, cy, TX, 16, 'center');
+        var o = this.out(s.gate, s.A, s.B);
+        line(c, cx - 150, cy - 20, cx - 60, cy - 20, s.A ? CY : GR, 3);
+        if (s.gate !== 'NOT') line(c, cx - 150, cy + 20, cx - 60, cy + 20, s.B ? CY : GR, 3);
+        txt(c, 'A', cx - 160, cy - 20, MU, 11, 'right'); if (s.gate !== 'NOT') txt(c, 'B', cx - 160, cy + 20, MU, 11, 'right');
+        line(c, cx + 60, cy, cx + 150, cy, o ? PU : GR, 3);
+        c.fillStyle = o ? PU : '#242a39'; c.beginPath(); c.arc(cx + 170, cy, 12, 0, 7); c.fill();
+        txt(c, 'OUT ' + o, cx + 170, cy + 26, o ? PU : MU, 11, 'center');
+        // truth table
+        var rows = s.gate === 'NOT' ? [[0, 0], [1, 0]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+        var ty = 220;
+        txt(c, 'A  B  →  OUT', cx, ty - 22, MU, 12, 'center');
+        rows.forEach(function (r, i) {
+          var a = r[0], b = r[1], ro = this.out(s.gate, a, b);
+          var current = a === s.A && (s.gate === 'NOT' || b === s.B);
+          var y = ty + i * 22;
+          rect(c, cx - 80, y - 10, 160, 20, current ? CY : null, current ? 'rgba(0,240,255,.15)' : null, 4);
+          txt(c, (s.gate === 'NOT' ? '–' : b) + '' , cx - 40, y, TX, 12, 'center');
+          txt(c, String(a), cx - 60, y, TX, 12, 'center');
+          txt(c, String(ro), cx + 60, y, current ? CY : MU, 12, 'center');
+        }, this);
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>A <b>logic gate</b> turns binary inputs into one output. <b>AND</b> is 1 only when all inputs are 1; <b>XOR</b> is 1 when inputs differ. NAND alone can build any circuit.</p>',
+      instr: ['Select AND and check the truth table: only 1,1 gives 1.', 'Switch to XOR and see the output is 1 when A and B differ.', 'Select NAND and confirm it is the inverse of AND.'],
+      expected: 'AND: 1 only for 11. OR: 0 only for 00. NOT: flips A. NAND/NOR invert AND/OR. XOR: 1 when inputs differ.',
+      live: function (s) {
+        var g = s.gate, rows = g === 'NOT' ? [[0, 0], [1, 0]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+        return 'Gate: ' + g + '\nA B | OUT\n' + rows.map(function (r) { return r[0] + ' ' + (g === 'NOT' ? '-' : r[1]) + ' |  ' + this.out(g, r[0], r[1]); }, this).join('\n');
+      }
+    },
+
+    // 7. Binary Number
+    {
+      name: 'Binary Number Lab', tier: 'Beginner', title: 'Binary Number Lab — 8-bit Representation',
+      init: function () { return { dec: 75 }; },
+      controls: [{ t: 'range', k: 'dec', label: 'Decimal value', min: 0, max: 255, step: 1, unit: '' }],
+      metrics: function (s) {
+        var bin = ('00000000' + s.dec.toString(2)).slice(-8), ones = bin.split('').filter(function (b) { return b === '1'; }).length;
+        return [['Decimal', String(s.dec), CY], ['Binary', bin, PU], ['Hex', '0x' + ('0' + s.dec.toString(16).toUpperCase()).slice(-2), TX], ['Bits set', String(ones) + ' / 8', CY]];
+      },
+      draw: function (c, w, h, s) {
+        var bits = s.dec, vals = [128, 64, 32, 16, 8, 4, 2, 1], bw = 60, gap = 10, x0 = (w - (8 * bw + 7 * gap)) / 2, y = h / 2 - 40;
+        vals.forEach(function (v, i) {
+          var on = (bits & v) !== 0, x = x0 + i * (bw + gap);
+          rect(c, x, y, bw, 70, on ? CY : GR, on ? 'rgba(0,240,255,.2)' : '#242a39', 8);
+          txt(c, on ? '1' : '0', x + bw / 2, y + 35, on ? CY : MU, 24, 'center');
+          txt(c, String(v), x + bw / 2, y + 90, MU, 11, 'center');
+        });
+        var parts = vals.filter(function (v) { return (bits & v) !== 0; });
+        txt(c, s.dec + ' = ' + (parts.length ? parts.join(' + ') : '0'), w / 2, y + 130, TX, 13, 'center');
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>Each bit is a power of two. Eight bits store values 0–255. A bit set to 1 adds its weight: <b>75 = 64 + 8 + 2 + 1</b> = 0100 1011 in binary.</p>',
+      instr: ['Move the slider to 75 and read which bits are on.', 'Set 255 and see every bit lit.', 'Compare decimal, binary and hex readouts for the same value.'],
+      expected: 'Binary: each lit bit contributes its place value (128, 64, 32, 16, 8, 4, 2, 1). 255 = 1111 1111 = 0xFF.',
+      live: function (s) { return 'Decimal: ' + s.dec + '\nBinary: ' + ('00000000' + s.dec.toString(2)).slice(-8) + '\nHex: 0x' + ('0' + s.dec.toString(16).toUpperCase()).slice(-2); }
+    },
+
+    // 8. Integrated Circuit (555 timer)
+    {
+      name: 'Integrated Circuit Lab', tier: 'Intermediate', title: 'Integrated Circuit Lab — 555 Timer (Astable)',
+      init: function () { return { R1: 10, R2: 10, C: 100 }; },
+      controls: [
+        { t: 'range', k: 'R1', label: 'R1', min: 1, max: 100, step: 1, unit: ' kΩ' },
+        { t: 'range', k: 'R2', label: 'R2', min: 1, max: 100, step: 1, unit: ' kΩ' },
+        { t: 'range', k: 'C', label: 'Capacitor C', min: 1, max: 1000, step: 1, unit: ' nF' }
+      ],
+      calc: function (s) {
+        var R1 = s.R1 * 1e3, R2 = s.R2 * 1e3, C = s.C * 1e-9;
+        var high = 0.693 * (R1 + R2) * C, low = 0.693 * R2 * C, period = high + low;
+        return { f: 1.44 / ((R1 + 2 * R2) * C), high: high, low: low, period: period, duty: high / period * 100 };
+      },
+      metrics: function (s) {
+        var r = this.calc(s);
+        return [['Frequency', fmt(r.f, 1) + ' Hz', CY], ['Duty cycle', fmt(r.duty, 1) + ' %', PU],
+                ['High time', fmt(r.high * 1e3, 2) + ' ms', TX], ['Low time', fmt(r.low * 1e3, 2) + ' ms', TX]];
+      },
+      draw: function (c, w, h, s, t) {
+        var r = this.calc(s), mid = h / 2, amp = 90, cyc = 4, vis = Math.min(r.f, 6);
+        var x0 = 30, pw = w - 60;
+        txt(c, 'OUTPUT (slowed for viewing; real f = ' + fmt(r.f, 1) + ' Hz)', x0, 16, MU, 11);
+        c.strokeStyle = CY; c.lineWidth = 2.5; c.beginPath();
+        for (var x = 0; x <= pw; x += 1) {
+          var p = ((x / pw) * cyc + t * vis / 6 * cyc / 4) % cyc;     // position within the scrolled window
+          var frac = p - Math.floor(p);
+          var y = frac < r.duty / 100 ? mid - amp : mid + amp;
+          if (x === 0) c.moveTo(x0 + x, y); else c.lineTo(x0 + x, y);
+        }
+        c.stroke();
+        line(c, x0, mid - amp - 20, x0 + pw, mid - amp - 20, 'rgba(185,202,203,.2)', 1, [4, 4]);
+        txt(c, 'HIGH', x0 + pw - 4, mid - amp - 30, MU, 10, 'right'); txt(c, 'LOW', x0 + pw - 4, mid + amp + 20, MU, 10, 'right');
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>A <b>555 timer</b> is an integrated circuit that makes a square wave. Frequency f ≈ 1.44 ÷ ((R1 + 2·R2)·C). Raising R2 makes the output spend longer HIGH.</p>',
+      instr: ['Keep the default values and note the output frequency.', 'Raise R2 and watch the duty cycle (time HIGH) increase.', 'Raise C and watch the frequency fall.'],
+      expected: 'f drops as R or C increases. Duty = (R1 + R2) ÷ (R1 + 2·R2): it is always above 50% and approaches 50% when R2 ≫ R1.',
+      live: function (s) { var r = this.calc(s); return 'R1 = ' + s.R1 + ' kΩ, R2 = ' + s.R2 + ' kΩ, C = ' + s.C + ' nF\nf = ' + fmt(r.f, 2) + ' Hz\nT = ' + fmt(r.period * 1e3, 3) + ' ms\nDuty = ' + fmt(r.duty, 1) + ' %'; }
+    },
+
+    // 9. VLSI (CMOS inverter)
+    {
+      name: 'VLSI Lab', tier: 'Advanced', title: 'VLSI Lab — CMOS Inverter',
+      init: function () { return { VDD: 3.3, VIN: 0 }; },
+      controls: [
+        { t: 'range', k: 'VDD', label: 'Supply VDD', min: 1.8, max: 5, step: 0.1, unit: ' V' },
+        { t: 'range', k: 'VIN', label: 'Input VIN', min: 0, max: 5, step: 0.05, unit: ' V' }
+      ],
+      calc: function (s) {
+        var vin = clamp(s.VIN, 0, s.VDD), vth = s.VDD / 2;
+        var vout = s.VDD / (1 + Math.exp(20 * (vin - vth)));
+        return { vin: vin, vth: vth, vout: vout, logic: vout > vth ? 1 : 0, pmos: vin < vth, nmos: vin > vth };
+      },
+      metrics: function (s) {
+        var r = this.calc(s);
+        return [['Vout', fmt(r.vout, 2) + ' V', CY], ['Output logic', String(r.logic), PU], ['PMOS', r.pmos ? 'ON' : 'OFF', TX], ['NMOS', r.nmos ? 'ON' : 'OFF', TX]];
+      },
+      draw: function (c, w, h, s) {
+        var r = this.calc(s), lx = w * 0.22, cy = h / 2;
+        // schematic
+        line(c, lx, 40, lx, cy - 50, MU, 2); line(c, lx, cy + 50, lx, h - 40, MU, 2);
+        txt(c, 'VDD', lx, 24, CY, 11, 'center'); txt(c, 'GND', lx, h - 24, MU, 11, 'center');
+        rect(c, lx - 40, cy - 50, 26, 40, r.pmos ? CY : GR, r.pmos ? 'rgba(0,240,255,.15)' : null, 4);
+        rect(c, lx - 40, cy + 10, 26, 40, r.nmos ? PU : GR, r.nmos ? 'rgba(208,188,255,.15)' : null, 4);
+        txt(c, 'PMOS', lx - 52, cy - 30, MU, 10, 'right'); txt(c, 'NMOS', lx - 52, cy + 30, MU, 10, 'right');
+        line(c, lx - 40, cy - 30, lx - 60, cy - 30, MU, 2); line(c, lx - 40, cy + 30, lx - 60, cy + 30, MU, 2);
+        txt(c, 'IN', lx - 90, cy, TX, 11, 'right'); line(c, lx - 60, cy - 30, lx - 60, cy + 30, MU, 2); line(c, lx - 90, cy, lx - 60, cy, TX, 2);
+        line(c, lx - 14, cy - 10, lx + 60, cy - 10, r.logic ? PU : GR, 3);
+        txt(c, 'OUT', lx + 66, cy - 10, TX, 11);
+        txt(c, 'Vin = ' + fmt(r.vin, 2) + ' V', lx - 10, h - 70, MU, 11, 'center');
+        // transfer curve
+        var x0 = w * 0.5, pw = w * 0.42, ph = h - 90, y0 = 30;
+        axes(c, x0, y0, pw, ph, 'VIN (V)', 'VOUT (V)');
+        c.strokeStyle = CY; c.lineWidth = 2.5; c.beginPath();
+        for (var k = 0; k <= 100; k++) {
+          var vi = s.VDD * k / 100, vo = s.VDD / (1 + Math.exp(20 * (vi - s.VDD / 2)));
+          var px = x0 + vi / s.VDD * pw, py = y0 + ph - vo / s.VDD * ph;
+          if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+        var mx = x0 + r.vin / s.VDD * pw, my = y0 + ph - r.vout / s.VDD * ph;
+        c.fillStyle = PU; c.beginPath(); c.arc(mx, my, 6, 0, 7); c.fill();
+        txt(c, 'Vth = VDD/2', x0 + pw / 2, y0 - 12, MU, 10, 'center');
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>A <b>CMOS inverter</b> pairs a PMOS and an NMOS transistor. Low input turns PMOS on (output high). High input turns NMOS on (output low). Almost no static current flows.</p>',
+      instr: ['Set VIN to 0 V: PMOS is ON and VOUT is high.', 'Raise VIN past VDD/2: NMOS switches ON and VOUT drops low.', 'Watch the marker cross the middle of the curve at VDD/2.'],
+      expected: 'VOUT is high for low VIN and low for high VIN, switching around VDD/2. The inverter outputs the logical NOT of its input.',
+      live: function (s) { var r = this.calc(s); return 'VDD = ' + fmt(s.VDD) + ' V\nVin = ' + fmt(r.vin, 2) + ' V\nVout = ' + fmt(r.vout, 2) + ' V\nVth = ' + fmt(r.vth, 2) + ' V'; }
+    },
+
+    // 10. Microprocessor
+    {
+      name: 'Microprocessor Lab', tier: 'Advanced', title: 'Microprocessor Lab — Fetch · Decode · Execute',
+      init: function () {
+        return { pc: 0, acc: 0, phase: 0, ir: null, out: [], halted: false, log: [] };
+      },
+      program: [['LOAD', 5], ['ADD', 3], ['ADD', 2], ['OUT', 0]],
+      controls: [],
+      actions: [
+        { label: 'Step', fn: function (s) { stepCPU(s, this.program); }, prog: true },
+        { label: 'Reset', fn: function (s) { var f = LABS[CUR].init(); Object.keys(f).forEach(function (k) { s[k] = f[k]; }); } }
+      ],
+      metrics: function (s) {
+        return [['PC', String(s.pc), CY], ['ACC', String(s.acc), PU], ['Phase', ['FETCH', 'DECODE', 'EXECUTE'][s.phase], TX], ['Status', s.halted ? 'Halted' : 'Running', CY]];
+      },
+      draw: function (c, w, h, s) {
+        var x0 = 40, y0 = 50;
+        txt(c, 'PROGRAM MEMORY', x0, 24, MU, 11);
+        this.program.forEach(function (ins, i) {
+          var on = i === s.pc && !s.halted, y = y0 + i * 40;
+          rect(c, x0, y, 260, 32, on ? CY : GR, on ? 'rgba(0,240,255,.15)' : '#242a39', 6);
+          txt(c, String(i).padStart(2, '0'), x0 + 14, y + 16, MU, 11);
+          txt(c, ins[0] + (ins[0] === 'OUT' ? '' : ' ' + ins[1]), x0 + 44, y + 16, on ? CY : TX, 12);
+        });
+        var rx = 340, regs = [['PC', s.pc], ['ACC', s.acc], ['IR', s.ir ? s.ir[0] + (s.ir[0] === 'OUT' ? '' : ' ' + s.ir[1]) : '—']];
+        txt(c, 'REGISTERS', rx, 24, MU, 11);
+        regs.forEach(function (r, i) { rect(c, rx, y0 + i * 40, 200, 32, GR, '#242a39', 6); txt(c, r[0], rx + 12, y0 + i * 40 + 16, MU, 11); txt(c, String(r[1]), rx + 190, y0 + i * 40 + 16, PU, 12, 'right'); });
+        txt(c, 'OUTPUT PORT', rx, y0 + 150, MU, 11);
+        txt(c, s.out.length ? s.out.join('  ') : '(empty)', rx, y0 + 172, TX, 13);
+        var ph = ['FETCH', 'DECODE', 'EXECUTE'];
+        ph.forEach(function (p, i) { rect(c, x0 + i * 170, h - 60, 150, 36, i === s.phase && !s.halted ? CY : GR, i === s.phase && !s.halted ? 'rgba(0,240,255,.2)' : '#242a39', 8); txt(c, p, x0 + i * 170 + 75, h - 42, i === s.phase && !s.halted ? CY : MU, 11, 'center'); });
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>A <b>CPU</b> repeats three phases for every instruction: <b>fetch</b> the instruction from memory, <b>decode</b> what it means, then <b>execute</b> it, updating the accumulator (ACC).</p>',
+      instr: ['Press Step three times to run LOAD 5 through the first fetch-decode-execute cycle.', 'Keep pressing Step: ACC should reach 5, then 8, then 10.', 'After OUT, the output port shows 10 and the program halts.'],
+      expected: 'Final ACC = 10 (5 + 3 + 2). OUT sends 10 to the output port. Each instruction needs three steps.',
+      live: function (s) { return 'PC = ' + s.pc + '\nACC = ' + s.acc + '\nPhase = ' + ['FETCH', 'DECODE', 'EXECUTE'][s.phase] + '\nOutput: ' + (s.out.join(', ') || 'none') + '\n' + (s.log.slice(-4).join('\n')); }
+    },
+    // 11. Ohm's Law
+    {
+      name: 'Ohm’s Law Lab', tier: 'Beginner', title: 'Ohm’s Law Lab — V = I × R',
+      init: function () { return { V: 9, R: 330 }; },
+      controls: [
+        { t: 'range', k: 'V', label: 'Voltage', min: 1, max: 24, step: 0.5, unit: ' V' },
+        { t: 'range', k: 'R', label: 'Resistance', min: 10, max: 1000, step: 10, unit: ' Ω' }
+      ],
+      metrics: function (s) {
+        var I = s.V / s.R;
+        return [['Current', fmtI(I), CY], ['Power', fmt(s.V * I, 2) + ' W', PU], ['Voltage', fmt(s.V) + ' V', TX], ['Resistance', s.R + ' Ω', CY]];
+      },
+      draw: function (c, w, h, s, t) {
+        var I = s.V / s.R, cy = h / 2, x0 = w * 0.1, x1 = w * 0.9, top = cy - 60, bot = cy + 60;
+        line(c, x0, top, x1, top, CY, 3); line(c, x1, top, x1, bot, CY, 3);
+        line(c, x1, bot, x0, bot, CY, 3); line(c, x0, bot, x0, top, CY, 3);
+        rect(c, x0 - 14, cy - 26, 28, 52, CY, '#242a39', 4);
+        txt(c, fmt(s.V) + ' V', x0, cy + 42, TX, 11, 'center');
+        var rx = w * 0.5, rw = 110;
+        c.strokeStyle = PU; c.lineWidth = 2.5; c.beginPath(); c.moveTo(rx - rw / 2, top);
+        for (var i = 0; i < 6; i++) c.lineTo(rx - rw / 2 + (i + 0.5) * rw / 6, top + (i % 2 ? 8 : -8));
+        c.lineTo(rx + rw / 2, top); c.stroke();
+        txt(c, s.R + ' Ω', rx, top - 22, PU, 12, 'center');
+        loopDots(c, x0, x1, top, bot, t, 0.15 + Math.min(1, I / 0.12) * 0.6, 12, CY);
+        var bx = w * 0.2, bw = w * 0.6, by = h - 36;
+        txt(c, 'CURRENT', bx, by - 16, MU, 11);
+        rect(c, bx, by, bw, 14, null, '#242a39', 4);
+        rect(c, bx, by, bw * clamp(I / 0.12, 0, 1), 14, null, CY, 4);
+        txt(c, fmtI(I), bx + bw, by - 16, CY, 11, 'right');
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p><b>Ohm’s law</b>: V = I × R. Double the voltage and the current doubles; double the resistance and it halves. Power P = V × I is the heat the resistor must dissipate.</p>',
+      instr: ['Set V = 9 V and R = 330 Ω. Note the current is about 27 mA.', 'Halve R to 165 Ω and watch the current double.', 'Raise V to 18 V with R at 330 Ω: the current doubles, but the power quadruples.'],
+      expected: 'I = V ÷ R. At 9 V and 330 Ω, I ≈ 27 mA and P ≈ 0.25 W. Current is proportional to voltage and inversely proportional to resistance.',
+      live: function (s) { var I = s.V / s.R; return 'V = ' + fmt(s.V) + ' V\nR = ' + s.R + ' Ω\nI = V ÷ R = ' + fmtI(I) + '\nP = V × I = ' + fmt(s.V * I, 3) + ' W'; }
+    },
+
+    // 12. Resistor color codes
+    {
+      name: 'Resistor Lab', tier: 'Beginner', title: 'Resistor Lab — Reading Color Codes',
+      init: function () { return { d1: 3, d2: 3, m: 2 }; },
+      controls: [
+        { t: 'range', k: 'd1', label: 'Band 1 (1st digit)', min: 1, max: 9, step: 1, unit: '' },
+        { t: 'range', k: 'd2', label: 'Band 2 (2nd digit)', min: 0, max: 9, step: 1, unit: '' },
+        { t: 'range', k: 'm', label: 'Band 3 (multiplier 10^n)', min: 0, max: 6, step: 1, unit: '' }
+      ],
+      value: function (s) { return (10 * s.d1 + s.d2) * Math.pow(10, s.m); },
+      metrics: function (s) {
+        var R = this.value(s);
+        return [['Value', fmtOhm(R), CY], ['Bands', COLOR_NAMES[s.d1] + ' · ' + COLOR_NAMES[s.d2] + ' · ' + COLOR_NAMES[s.m], PU],
+                ['Tolerance', '±5% (gold)', TX], ['Nearest E12', fmtOhm(nearestE12(R)), CY]];
+      },
+      draw: function (c, w, h, s) {
+        var R = this.value(s), cx = w / 2, cy = h / 2, bw = 260, bh = 80;
+        line(c, cx - bw / 2 - 120, cy, cx - bw / 2, cy, MU, 3);
+        line(c, cx + bw / 2, cy, cx + bw / 2 + 120, cy, MU, 3);
+        rect(c, cx - bw / 2, cy - bh / 2, bw, bh, null, '#d8c8a8', 20);
+        var bands = [DIG_COL[s.d1], DIG_COL[s.d2], DIG_COL[s.m], '#d4af37'];
+        var xs = [cx - bw / 2 + 60, cx - bw / 2 + 100, cx - bw / 2 + 165, cx + bw / 2 - 40];
+        bands.forEach(function (col, i) { c.fillStyle = col; c.fillRect(xs[i] - 8, cy - bh / 2, 16, bh); });
+        txt(c, fmtOhm(R), cx, cy - bh / 2 - 24, CY, 16, 'center');
+        txt(c, COLOR_NAMES[s.d1] + ' · ' + COLOR_NAMES[s.d2] + ' · ' + COLOR_NAMES[s.m] + ' · gold', cx, cy + bh / 2 + 24, MU, 11, 'center');
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>Resistors print their value as colored bands. Bands 1 and 2 are digits, band 3 is the multiplier (×10<sup>n</sup>), and the gold band means ±5% tolerance.</p>',
+      instr: ['Set the bands to brown, black, red (10 × 100) and read 1 kΩ.', 'Change band 3 by one step and watch the value jump by ten times.', 'Find a combination that gives 4.7 kΩ and check the nearest E12 value.'],
+      expected: 'Value = (10 × band1 + band2) × 10^band3. Brown-black-red-gold = 1 kΩ ±5%. Digit colors: black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, gray 8, white 9.',
+      live: function (s) { var R = this.value(s); return 'Bands: ' + COLOR_NAMES[s.d1] + ', ' + COLOR_NAMES[s.d2] + ', ' + COLOR_NAMES[s.m] + ', gold\nValue = (' + s.d1 + s.d2 + ') × 10^' + s.m + ' = ' + R + ' Ω\nDisplayed: ' + fmtOhm(R) + ' ±5%\nNearest E12: ' + fmtOhm(nearestE12(R)); }
+    },
+
+    // 13. Capacitor RC charging
+    {
+      name: 'Capacitor Lab', tier: 'Intermediate', title: 'Capacitor Lab — RC Charging Curve',
+      init: function () { return { R: 10, C: 100 }; },
+      controls: [
+        { t: 'range', k: 'R', label: 'Resistance R', min: 1, max: 100, step: 1, unit: ' kΩ' },
+        { t: 'range', k: 'C', label: 'Capacitance C', min: 1, max: 100, step: 1, unit: ' µF' }
+      ],
+      tau: function (s) { return s.R * 1e3 * s.C * 1e-6; },
+      metrics: function (s) {
+        var tau = this.tau(s);
+        return [['Time constant τ', fmtTime(tau), CY], ['63% charged at', fmtTime(tau), PU],
+                ['Full (5τ)', fmtTime(5 * tau), TX], ['Supply', '9 V', CY]];
+      },
+      draw: function (c, w, h, s, t) {
+        var tau = this.tau(s), phase = (t / 6) % 1, tsim = phase * 5 * tau;
+        var v = 9 * (1 - Math.exp(-tsim / tau));
+        var x0 = 60, y0 = 24, pw = w - 90, ph = h - 70;
+        axes(c, x0, y0, pw, ph, 'Time (in units of τ)', 'Voltage (V)');
+        for (var i = 1; i <= 5; i++) txt(c, i + 'τ', x0 + pw * i / 5, y0 + ph + 12, MU, 10, 'center');
+        c.strokeStyle = CY; c.lineWidth = 2.5; c.beginPath();
+        for (var k = 0; k <= 100; k++) {
+          var tt = k / 100 * 5 * tau, vv = 9 * (1 - Math.exp(-tt / tau));
+          var px = x0 + k / 100 * pw, py = y0 + ph - vv / 9 * ph;
+          if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+        var mx = x0 + phase * pw, my = y0 + ph - v / 9 * ph;
+        c.fillStyle = PU; c.beginPath(); c.arc(mx, my, 6, 0, 7); c.fill();
+        txt(c, 'Vc = 9 × (1 − e^(−t/RC))', x0 + 10, y0 + 14, PU, 11);
+        txt(c, 'Vc now = ' + fmt(v, 2) + ' V', x0 + pw, y0 + 14, CY, 11, 'right');
+      },
+      concept: '<h3>CONCEPT GUIDE</h3><p>A <b>capacitor</b> charges through a resistor along an exponential curve. The time constant <b>τ = R × C</b> is the time to reach about 63% of the supply; after about 5τ it is effectively full.</p>',
+      instr: ['Keep R = 10 kΩ and C = 100 µF and note τ = 1 s.', 'Double R and watch the curve stretch out, reaching full charge later.', 'Lower C and see the capacitor charge faster.'],
+      expected: 'τ = R × C. With 10 kΩ and 100 µF, τ = 1 s, so the capacitor reaches about 5.7 V (63%) after 1 s and is nearly full after 5 s.',
+      live: function (s) { var tau = this.tau(s); return 'R = ' + s.R + ' kΩ\nC = ' + s.C + ' µF\nτ = R × C = ' + fmtTime(tau) + '\nFull charge (5τ) = ' + fmtTime(5 * tau); }
+    }
+  ];
+
+  var LAB_ARTICLE = ["semiconductor", "acdc", "diode", "transistor", "logic", "logic", "logic", "ic555", "cmos", "logic", "ohm", "resistor", "capacitor"];
+  var ARTICLE_TITLE = {"semiconductor": "What is a Semiconductor?", "acdc": "Difference Between AC and DC", "diode": "How Diodes Work", "transistor": "How Does a Transistor Work?", "logic": "Introduction to Logic Gates", "ic555": "The 555 Timer Explained", "cmos": "How a CMOS Inverter Works", "ohm": "Ohm’s Law Explained", "resistor": "Resistors and Color Codes", "capacitor": "Capacitors: Storing Charge"};
+
+  function stepCPU(s, prog) {
+    if (s.halted) return;
+    if (s.phase === 0) { s.ir = prog[s.pc]; s.phase = 1; s.log.push('FETCH ' + s.ir[0]); return; }
+    if (s.phase === 1) { s.phase = 2; s.log.push('DECODE ' + s.ir[0]); return; }
+    var op = s.ir[0], v = s.ir[1];
+    if (op === 'LOAD') s.acc = v;
+    else if (op === 'ADD') s.acc = (s.acc + v) & 255;
+    else if (op === 'OUT') s.out.push(s.acc);
+    s.log.push('EXECUTE ' + op + (op === 'OUT' ? '' : ' ' + v) + ' → ACC=' + s.acc);
+    s.pc++; s.phase = 0;
+    if (s.pc >= prog.length) { s.halted = true; s.ir = null; s.log.push('HALT'); }
+  }
+
+  // ---------- state & UI ----------
+  var CUR = 0, running = true, t = 0, last = performance.now(), autoAcc = 0;
+  var STATE = LABS.map(function (l) { return l.init(); });
+  var canvas = document.getElementById('scope'), ctx = canvas.getContext('2d');
+
+  function toast(msg) {
+    var el = document.getElementById('toast'); el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(toast.tt); toast.tt = setTimeout(function () { el.style.opacity = '0'; }, 2000);
+  }
+  window.toast = toast;
+
+  function lab() { return LABS[CUR]; }
+  function st() { return STATE[CUR]; }
+
+  function renderSidebar() {
+    var list = document.getElementById('labList'); list.innerHTML = '';
+    LABS.forEach(function (l, i) {
+      var b = document.createElement('button');
+      b.className = 'lab-item' + (i === CUR ? ' active' : '');
+      b.innerHTML = '<span style="display:flex;align-items:center;min-width:0"><span class="num">' + String(i + 1).padStart(2, '0') +
+        '</span><span class="name">' + l.name + '</span></span><span class="tier ' + l.tier + '">' + l.tier + '</span>';
+      b.addEventListener('click', function () { selectLab(i); });
+      list.appendChild(b);
+    });
+  }
+
+  function renderControls() {
+    var box = document.getElementById('controls'); box.innerHTML = '';
+    var L = lab(), s = st();
+    L.controls.forEach(function (ctl) {
+      var wrap = document.createElement('div');
+      if (ctl.full || ctl.t === 'toggle' && ctl.opts.length > 2) wrap.className = 'full';
+      if (ctl.t === 'range') {
+        wrap.innerHTML = '<div class="ctl-head"><span>' + ctl.label + '</span><b>' + fmt(s[ctl.k], ctl.step < 1 ? 2 : 0) + ctl.unit + '</b></div>';
+        var inp = document.createElement('input'); inp.type = 'range'; inp.min = ctl.min; inp.max = ctl.max; inp.step = ctl.step; inp.value = s[ctl.k];
+        inp.addEventListener('input', function () {
+          s[ctl.k] = parseFloat(inp.value);
+          wrap.querySelector('b').textContent = fmt(s[ctl.k], ctl.step < 1 ? 2 : 0) + ctl.unit;
+        });
+        wrap.appendChild(inp);
+      } else {
+        wrap.innerHTML = '<div class="ctl-head"><span>' + ctl.label + '</span></div>';
+        var seg = document.createElement('div'); seg.className = 'seg';
+        ctl.opts.forEach(function (o) {
+          var b = document.createElement('button'); b.textContent = o[1];
+          if (String(s[ctl.k]) === String(o[0])) b.className = 'on';
+          b.addEventListener('click', function () {
+            s[ctl.k] = typeof o[0] === 'number' ? o[0] : o[0];
+            seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
+          });
+          seg.appendChild(b);
+        });
+        wrap.appendChild(seg);
+      }
+      box.appendChild(wrap);
+    });
+    if (!L.controls.length) {
+      var note = document.createElement('div'); note.className = 'full concept-note';
+      note.style.color = MU; note.style.fontSize = '13px';
+      note.textContent = 'Use the action buttons above the simulation to run this lab.';
+      box.appendChild(note);
+    }
+    var acts = document.getElementById('labActions'); acts.innerHTML = '';
+    (L.actions || []).forEach(function (a) {
+      var b = document.createElement('button'); b.className = 'btn'; b.textContent = a.label;
+      b.addEventListener('click', function () { a.fn.call(L, s, L.program); });
+      acts.appendChild(b);
+    });
+  }
+
+  function renderPanels() {
+    var L = lab(), s = st();
+    document.getElementById('labBadge').textContent = 'LAB ' + String(CUR + 1).padStart(2, '0') + ' // ACTIVE';
+    document.getElementById('labTitle').textContent = L.title;
+    var m = document.getElementById('metrics'); m.innerHTML = '';
+    L.metrics(s).forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'metric';
+      d.innerHTML = '<span class="label">' + x[0] + '</span><span class="v" style="color:' + x[2] + '">' + x[1] + '</span>';
+      m.appendChild(d);
+    });
+    var slug = LAB_ARTICLE[CUR];
+    document.getElementById('concept').innerHTML = L.concept +
+      '<a class="read-link" href="article.html?a=' + slug + '">Read the article: ' + ARTICLE_TITLE[slug] + ' &rarr;</a>';
+    var steps = document.getElementById('tab-instr'); steps.innerHTML = '';
+    L.instr.forEach(function (text, i) {
+      var d = document.createElement('div'); d.className = 'step';
+      d.innerHTML = '<span class="n">STEP 0' + (i + 1) + '</span><p></p>'; d.querySelector('p').textContent = text;
+      steps.appendChild(d);
+    });
+    document.getElementById('tab-exp').textContent = L.expected;
+    var liveEl = document.getElementById('tab-live');
+    liveEl.textContent = L.live ? L.live(s) : 'No live data for this lab.';
+  }
+
+  function selectLab(i) {
+    CUR = i; autoAcc = 0;
+    renderSidebar(); renderControls(); renderPanels();
+  }
+
+  function setRunning(on) {
+    running = on;
+    document.getElementById('runDot').className = 'dot' + (on ? '' : ' off');
+    document.getElementById('runText').textContent = on ? 'Simulation Running' : 'Simulation Paused';
+  }
+
+  document.getElementById('playBtn').addEventListener('click', function () { setRunning(true); });
+  document.getElementById('pauseBtn').addEventListener('click', function () { setRunning(false); });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    var f = lab().init(); Object.keys(f).forEach(function (k) { st()[k] = f[k]; });
+    t = 0; setRunning(true); renderControls(); renderPanels();
+  });
+
+  document.querySelectorAll('#tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#tabs button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
+      var k = b.getAttribute('data-tab');
+      document.getElementById('tab-instr').style.display = k === 'instr' ? 'grid' : 'none';
+      document.getElementById('tab-live').style.display = k === 'live' ? 'block' : 'none';
+      document.getElementById('tab-exp').style.display = k === 'exp' ? 'block' : 'none';
+      renderPanels();
+    });
+  });
+
+  function resize() {
+    var dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var lastPanel = 0;
+  function frame(now) {
+    var dt = (now - last) / 1000; last = now;
+    if (running) {
+      t += dt;
+      if (lab().name === 'Microprocessor Lab') {
+        autoAcc += dt;
+        if (autoAcc > 1.2) { autoAcc = 0; if (!st().halted) { stepCPU(st(), lab().program); renderPanels(); } }
+      }
+    }
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx.fillStyle = '#080e1c'; ctx.fillRect(0, 0, w, h);
+    lab().draw.call(lab(), ctx, w, h, st(), t);
+    if (now - lastPanel > 200) {
+      lastPanel = now;
+      var m = document.getElementById('metrics');
+      var vals = lab().metrics(st());
+      Array.prototype.forEach.call(m.querySelectorAll('.metric'), function (el, i) {
+        if (vals[i]) { el.querySelector('.label').textContent = vals[i][0]; var v = el.querySelector('.v'); v.textContent = vals[i][1]; v.style.color = vals[i][2]; }
+      });
+      if (lab().live) document.getElementById('tab-live').textContent = lab().live(st());
+    }
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  var qLab = new URLSearchParams(location.search).get('lab');
+  selectLab(qLab !== null && LABS[+qLab] ? +qLab : 0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

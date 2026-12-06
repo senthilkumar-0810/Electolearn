@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ElectroLearn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1321;
+    --surface: rgba(22,27,42,0.72);
+    --surface-solid: #161b2a;
+    --input-bg: #080e1c;
+    --border: rgba(59,73,75,0.3);
+    --cyan: #00f0ff;
+    --purple: #d0bcff;
+    --purple-bg: rgba(87,27,193,0.3);
+    --text: #dbfcff;
+    --muted: #b9cacb;
+    --on-cyan: #00363a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; line-height: 20px; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .display { font-family: 'Poppins', sans-serif; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .48px; color: var(--cyan); text-transform: uppercase; }
+  h1 { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 48px; line-height: 56px; letter-spacing: -.96px; }
+  h2 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 32px; line-height: 40px; letter-spacing: -.32px; }
+  h3 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 20px; line-height: 28px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); backdrop-filter: blur(16px); padding: 25px; }
+  .icon-box { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; border: 1px solid rgba(0,240,255,.3); background: rgba(0,240,255,.15); color: var(--cyan); flex-shrink: 0; }
+  .icon-box.purple { border-color: rgba(208,188,255,.3); background: var(--purple-bg); color: var(--purple); }
+  .icon-box svg { width: 24px; height: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; background: var(--cyan); color: var(--on-cyan); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; letter-spacing: .28px; padding: 14px 24px; border-radius: 12px; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-outline { background: var(--surface); border: 1px solid rgba(0,240,255,.4); color: var(--text); }
+  .section { padding: 96px 0; }
+  .section.alt { background: rgba(22,27,42,.5); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 48px; flex-wrap: wrap; }
+  .head .txt { display: flex; flex-direction: column; gap: 8px; }
+  .center { text-align: center; align-items: center; }
+  .grid { display: grid; gap: 24px; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .muted { color: var(--muted); }
+  .tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .55px; padding: 5px 11px; border-radius: 9999px; border: 1px solid rgba(0,240,255,.3); background: rgba(0,240,255,.15); color: var(--cyan); }
+  .tag.purple { border-color: rgba(208,188,255,.3); background: var(--purple-bg); color: var(--purple); }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+  .link { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--cyan); }
+
+  .search-panel { display:none; border-top:1px solid var(--border); padding:16px 0; background:#161b2a; }
+  .search-panel.open { display:block; }
+  .search-panel input { width:100%; background:var(--input-bg); border:1px solid rgba(59,73,75,.5); border-radius:8px; padding:12px 16px; color:var(--text); font:inherit; outline:none; }
+  .search-panel input:focus { border-color:var(--cyan); }
+  #searchResults { list-style:none; margin-top:10px; display:flex; flex-direction:column; gap:4px; max-height:320px; overflow:auto; }
+  #searchResults a { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-radius:8px; color:var(--text); }
+  #searchResults a:hover { background:rgba(0,240,255,.08); }
+  #searchResults .k { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--cyan); white-space:nowrap; }
+  #searchResults .none { color:var(--muted); padding:10px 14px; }
+  section[id] { scroll-margin-top: 90px; }
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(14,19,33,.75); backdrop-filter: blur(12px); box-shadow: 0 4px 6px -4px rgba(0,240,255,.05); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -.5px; }
+  .brand svg { width: 24px; height: 24px; color: var(--cyan); }
+  .menu { display: flex; gap: 32px; }
+  .menu a { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 14px; color: var(--muted); padding-bottom: 6px; }
+  .menu a.active { color: var(--cyan); border-bottom: 2px solid var(--cyan); font-weight: 600; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .search { width: 40px; height: 40px; border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+  .search svg { width: 20px; height: 20px; }
+  .pill { background: var(--cyan); color: var(--on-cyan); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; padding: 8px 16px; border-radius: 9999px; }
+
+  /* Hero */
+  .hero { padding: 80px 0 112px; background: radial-gradient(ellipse at center, rgba(0,240,255,.12) 0%, rgba(0,240,255,0) 60%); }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .hero-copy { display: flex; flex-direction: column; gap: 24px; }
+  .hero-copy p { font-size: 18px; line-height: 28px; color: var(--muted); max-width: 576px; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 8px; }
+  .scope { height: 420px; background: #080e1c; border: 1px solid rgba(0,240,255,.3); border-radius: var(--radius); box-shadow: 0 25px 50px -12px rgba(0,240,255,.15); position: relative; overflow: hidden; display: grid; place-items: center; }
+  .scope svg { width: 100%; height: 100%; }
+  .scope-bar { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: space-between; align-items: center; padding: 13px; border-radius: 8px; background: rgba(22,27,42,.72); border: 1px solid rgba(59,73,75,.4); backdrop-filter: blur(16px); }
+  .dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--cyan); display: inline-block; margin-right: 12px; }
+
+  /* Why choose */
+  .why-card { display: flex; flex-direction: column; gap: 16px; }
+  .why-card p { color: var(--muted); font-size: 14px; line-height: 20px; }
+
+  /* Articles */
+  .article { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+  .article-top { display: flex; flex-direction: column; gap: 16px; }
+  .article-row { display: flex; justify-content: space-between; align-items: center; }
+  .article p { color: var(--muted); font-size: 14px; line-height: 20px; }
+
+  /* Labs */
+  .lab { display: flex; gap: 16px; align-items: flex-start; height: 124px; }
+  .lab-body { display: flex; flex-direction: column; gap: 6px; }
+  .lab p { color: var(--muted); font-size: 14px; line-height: 20px; }
+
+  /* FAQ */
+  .faq { display: flex; flex-direction: column; gap: 12px; }
+  .faq-item { overflow: hidden; }
+  .faq-q { width: 100%; background: none; border: 0; color: var(--text); font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 20px; text-align: left; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .faq-q svg { width: 24px; height: 24px; color: var(--muted); transition: transform .2s; flex-shrink: 0; }
+  .faq-item.open .faq-q svg { transform: rotate(180deg); }
+  .faq-a { display: none; padding: 0 24px 16px; color: var(--muted); font-size: 14px; line-height: 20px; }
+  .faq-item.open .faq-a { display: block; }
+
+  /* Newsletter */
+  .news { display: flex; flex-direction: column; gap: 24px; padding: 33px; border-color: rgba(0,240,255,.3); box-shadow: 0 20px 25px -5px rgba(0,240,255,.1), 0 8px 10px -6px rgba(0,240,255,.1); }
+  .news-text { display: flex; flex-direction: column; gap: 8px; }
+  .news-text h3 { font-size: 24px; line-height: 32px; letter-spacing: -.24px; }
+  .news-text p { color: var(--muted); font-size: 14px; line-height: 20px; }
+  .form { display: flex; flex-direction: column; gap: 12px; }
+  .field { background: var(--input-bg); border: 1px solid rgba(59,73,75,.5); border-radius: 8px; padding: 14px 17px; color: var(--text); font: inherit; width: 100%; outline: none; }
+  .field::placeholder { color: rgba(185,202,203,.6); }
+  .field:focus { border-color: var(--cyan); }
+  .form .btn { justify-content: center; width: 100%; font-size: 14px; }
+  .form .btn:disabled { opacity: .6; cursor: wait; }
+  .form-msg { font-size: 13px; min-height: 18px; }
+  .form-msg.ok { color: var(--cyan); }
+  .form-msg.err { color: #ff8a8a; }
+
+  /* Footer */
+  footer { background: var(--input-bg); border-top: 1px solid rgba(59,73,75,.2); }
+  .foot { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; padding: 48px 32px; }
+  .foot h4 { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: .48px; color: var(--cyan); margin-bottom: 12px; text-transform: uppercase; }
+  .foot ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .foot li a { color: var(--muted); }
+  .foot-copy { border-top: 1px solid rgba(59,73,75,.2); text-align: center; padding: 24px; color: var(--muted); }
+
+  @media (max-width: 960px) {
+    .g4 { grid-template-columns: repeat(2, 1fr); }
+    .hero-grid, .g2, .foot { grid-template-columns: 1fr; }
+    .menu { display: none; }
+    h1 { font-size: 36px; line-height: 44px; }
+  }
+  @media (max-width: 560px) {
+    .g4 { grid-template-columns: 1fr; }
+    .wrap { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      ElectroLearn
+    </a>
+    <nav class="menu">
+      <a class="active" href="#home">Home</a>
+      <a href="#articles">Articles</a>
+      <a href="virtual_lab.html">Virtual Lab</a>
+      <a href="games.html">Games</a>
+      <a href="#about">About Us</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <button class="search" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+      <a class="pill" href="#">Continue with Google</a>
+    </div>
+  </div>
+  <div class="search-panel" id="searchPanel">
+    <div class="wrap">
+      <input type="search" id="searchInput" placeholder="Search articles, labs, sections..." autocomplete="off">
+      <ul id="searchResults"></ul>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="tag purple" style="align-self:flex-start">Interactive Electronics Platform</span>
+        <h1 class="display">Explore the World of<br>Electronics</h1>
+        <p>Learn electronics through simple articles, interactive experiments, and virtual laboratories. Turn your curiosity into engineering knowledge.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#articles">Explore Articles &rarr;</a>
+          <a class="btn btn-outline" href="virtual_lab.html">Enter Virtual Lab</a>
+        </div>
+      </div>
+      <div class="scope">
+        <svg viewBox="0 0 560 420" preserveAspectRatio="none" aria-hidden="true">
+          <g stroke="rgba(0,240,255,.12)" stroke-width="1">
+            <line x1="0" y1="105" x2="560" y2="105"/><line x1="0" y1="210" x2="560" y2="210"/><line x1="0" y1="315" x2="560" y2="315"/>
+            <line x1="140" y1="0" x2="140" y2="420"/><line x1="280" y1="0" x2="280" y2="420"/><line x1="420" y1="0" x2="420" y2="420"/>
+          </g>
+          <path d="M0 210 Q 70 60 140 210 T 280 210 T 420 210 T 560 210" fill="none" stroke="#00f0ff" stroke-width="3"/>
+        </svg>
+        <div class="scope-bar">
+          <div class="mono" style="font-size:12px;letter-spacing:.48px;color:var(--text);display:flex;align-items:center"><span class="dot"></span>SIMULATION_ACTIVE: 5.0V DC // 60Hz</div>
+          <div class="mono" style="font-size:11px;letter-spacing:.55px;color:var(--purple)">OSCILLOSCOPE READY</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why choose -->
+  <section id="about" class="section alt">
+    <div class="wrap">
+      <div class="center" style="display:flex;flex-direction:column;gap:48px">
+        <div style="display:flex;flex-direction:column;gap:12px;max-width:672px;align-items:center">
+          <div class="eyebrow">Why choose ElectroLearn?</div>
+          <h2>Built for Curious Minds &amp; Future Engineers</h2>
+          <p class="muted" style="font-size:16px;line-height:24px">Master complex hardware concepts through intuitive visualizers and hands-on virtual experimentation.</p>
+        </div>
+        <div class="grid g4" style="width:100%;text-align:left">
+          <div class="card why-card">
+            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H4zM8 20h8"/></svg></div>
+            <h3>Simple Explanations</h3>
+            <p>Jargon-free guides that break down semiconductors, Ohm's law, and microcontrollers step by step.</p>
+          </div>
+          <div class="card why-card">
+            <div class="icon-box purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3v6l-5 9a2 2 0 002 3h12a2 2 0 002-3l-5-9V3M8 3h8"/></svg></div>
+            <h3>Interactive Virtual Labs</h3>
+            <p>Test circuits in real time with virtual oscilloscopes, logic analyzers, and safe component sandboxes.</p>
+          </div>
+          <div class="card why-card">
+            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h6l4-6M13 12l4 6"/></svg></div>
+            <h3>Visual Circuit Diagrams</h3>
+            <p>Animated current flow and voltage probes help you see exactly how electrons move through a circuit.</p>
+          </div>
+          <div class="card why-card">
+            <div class="icon-box purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg></div>
+            <h3>Progress Tracking</h3>
+            <p>Earn skill badges, complete lab challenges, and track your journey from beginner to circuit designer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular articles -->
+  <section id="articles" class="section">
+    <div class="wrap">
+      <div class="head">
+        <div class="txt">
+          <div class="eyebrow">Knowledge Base</div>
+          <h2>Popular Articles</h2>
+        </div>
+        <a class="link" href="articles.html">View All Articles &rarr;</a>
+      </div>
+      <div class="grid g4">
+        <article class="card article">
+          <div class="article-top">
+            <div class="article-row"><span class="tag">Beginner</span><span class="meta">6 min read</span></div>
+            <h3>What is a Semiconductor?</h3>
+            <p>Discover how silicon doping creates P-type and N-type materials that power modern electronics.</p>
+          </div>
+          <a class="link" href="article.html?a=semiconductor">Read More &rarr;</a>
+        </article>
+        <article class="card article">
+          <div class="article-top">
+            <div class="article-row"><span class="tag">Beginner</span><span class="meta">5 min read</span></div>
+            <h3>Difference Between AC and DC</h3>
+            <p>Understand alternating vs. direct current, waveforms, and why power grids rely on AC.</p>
+          </div>
+          <a class="link" href="article.html?a=acdc">Read More &rarr;</a>
+        </article>
+        <article class="card article">
+          <div class="article-top">
+            <div class="article-row"><span class="tag purple">Intermediate</span><span class="meta">8 min read</span></div>
+            <h3>How Does a Transistor Work?</h3>
+            <p>Explore BJT and MOSFET switching principles, amplification, and digital logic building blocks.</p>
+          </div>
+          <a class="link" href="article.html?a=transistor">Read More &rarr;</a>
+        </article>
+        <article class="card article">
+          <div class="article-top">
+            <div class="article-row"><span class="tag">Beginner</span><span class="meta">7 min read</span></div>
+            <h3>Introduction to Logic Gates</h3>
+            <p>Learn AND, OR, NOT, NAND, and XOR truth tables and how CPUs perform binary math.</p>
+          </div>
+          <a class="link" href="article.html?a=logic">Read More &rarr;</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Explore virtual labs -->
+  <section class="section alt">
+    <div class="wrap">
+      <div class="head">
+        <div class="txt" style="max-width:672px">
+          <div class="eyebrow" style="color:var(--purple)">Interactive Simulations</div>
+          <h2>Explore Virtual Labs</h2>
+          <p class="muted" style="font-size:16px;line-height:24px">Experiment with live waveforms, digital logic, and semiconductor circuits directly in your browser.</p>
+        </div>
+        <a class="btn" href="virtual_lab.html">Launch Virtual Lab</a>
+      </div>
+      <div class="grid g2">
+        <div class="card lab">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c3-8 7-8 10 0s7 8 10 0"/></svg></div>
+          <div class="lab-body"><h3>AC/DC Waveform Simulator</h3><p>Adjust frequency, amplitude, and phase on a dual-channel virtual oscilloscope.</p></div>
+        </div>
+        <div class="card lab">
+          <div class="icon-box purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 9h8M8 15h8"/></svg></div>
+          <div class="lab-body"><h3>Logic Gates Lab</h3><p>Wire up combinational and sequential circuits with live LED indicators and truth tables.</p></div>
+        </div>
+        <div class="card lab">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h5l2-4 2 8 2-4h5"/></svg></div>
+          <div class="lab-body"><h3>Diode &amp; Transistor Circuits</h3><p>Analyze I-V characteristic curves, rectifiers, and common-emitter amplifier stages.</p></div>
+        </div>
+        <div class="card lab">
+          <div class="icon-box purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="1"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg></div>
+          <div class="lab-body"><h3>Microprocessor Architecture</h3><p>Step through instruction fetch-decode-execute cycles and inspect ALU registers.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Learning categories -->
+  <section class="section">
+    <div class="wrap center" style="display:flex;flex-direction:column;gap:48px">
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:center;max-width:672px">
+        <div class="eyebrow">Curriculum Tracks</div>
+        <h2>Learning Categories</h2>
+      </div>
+      <div class="grid g4" style="width:100%;text-align:left">
+        <a class="card" style="display:flex;flex-direction:column;gap:12px" href="#"><span class="link" style="font-size:24px">&#x223F;</span><h3>Analog Electronics</h3><p class="muted" style="font-size:14px">Op-amps, filters, amplifiers, and continuous signal processing.</p></a>
+        <a class="card" style="display:flex;flex-direction:column;gap:12px" href="#"><span class="link" style="font-size:24px">01</span><h3>Digital Logic</h3><p class="muted" style="font-size:14px">Boolean algebra, flip-flops, counters, and state machines.</p></a>
+        <a class="card" style="display:flex;flex-direction:column;gap:12px" href="#"><span class="link" style="font-size:24px">&#x2699;</span><h3>Microcontrollers</h3><p class="muted" style="font-size:14px">Embedded C, GPIO interfacing, PWM, and sensor protocols.</p></a>
+        <a class="card" style="display:flex;flex-direction:column;gap:12px" href="#"><span class="link" style="font-size:24px">&#x25A3;</span><h3>VLSI &amp; ICs</h3><p class="muted" style="font-size:14px">CMOS fabrication, integrated circuit layout, and chip design.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ & newsletter -->
+  <section id="contact" class="section alt">
+    <div class="wrap" style="display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;flex-direction:column;gap:10px;padding-top:6px">
+          <div class="eyebrow">FAQ</div>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq">
+          <div class="card faq-item open" style="padding:1px">
+            <button class="faq-q">Do I need physical hardware to use ElectroLearn?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a">No! Our Virtual Labs run directly in your browser, letting you build and test circuits with virtual oscilloscopes and components without buying any hardware.</div>
+          </div>
+          <div class="card faq-item" style="padding:1px">
+            <button class="faq-q">Is ElectroLearn suitable for complete beginners?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a">Yes. Articles start from first principles, and labs guide you step by step.</div>
+          </div>
+          <div class="card faq-item" style="padding:1px">
+            <button class="faq-q">Can I save my virtual lab circuits and progress?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a">Yes. Sign in with your Google account to sync circuit simulations and track lab milestones across devices.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card news">
+        <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+        <div class="news-text">
+          <h3>Stay Updated on New Labs &amp; Articles</h3>
+          <p>Get weekly electronics deep-dives, new interactive lab releases, and engineering tips straight to your inbox.</p>
+        </div>
+        <form class="form" id="subscribeForm" novalidate>
+          <input class="field" type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required>
+          <input class="field" type="email" id="email" name="email" placeholder="engineer@example.com" autocomplete="email" required>
+          <input class="field" type="tel" id="phone" name="phone" placeholder="Phone number" autocomplete="tel">
+          <button class="btn" type="submit" id="submitBtn">Subscribe Now</button>
+          <div class="form-msg" id="formMsg" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>ElectroLearn</div>
+        <p class="muted">Understand Electronics. Experiment. Innovate.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul><li><a href="#home" style="color:var(--cyan)">Home</a></li><li><a href="#articles">Articles</a></li><li><a href="virtual_lab.html">Virtual Lab</a></li><li><a href="#about">About Us</a></li><li><a href="#contact">Contact</a></li></ul>
+      </div>
+      <div>
+        <h4>Topics</h4>
+        <ul><li><a href="#">Analog Electronics</a></li><li><a href="#">Digital Logic</a></li><li><a href="#">Microcontrollers</a></li></ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-copy">&copy; 2025 ElectroLearn. Understand Electronics. Experiment. Innovate.</div>
+  </div>
+</footer>
+
+<script>
+  // ---- Search ----
+  var SEARCH_ITEMS = [
+    { t: "Ohm’s Law Explained", k: 'Article', h: "article.html?a=ohm" },
+    { t: "Resistors and Color Codes", k: 'Article', h: "article.html?a=resistor" },
+    { t: "Capacitors: Storing Charge", k: 'Article', h: "article.html?a=capacitor" },
+    { t: "How Diodes Work", k: 'Article', h: "article.html?a=diode" },
+    { t: "The 555 Timer Explained", k: 'Article', h: "article.html?a=ic555" },
+    { t: "How a CMOS Inverter Works", k: 'Article', h: "article.html?a=cmos" },
+    { t: 'What is a Semiconductor?', k: 'Article', h: 'article.html?a=semiconductor' },
+    { t: 'Difference Between AC and DC', k: 'Article', h: 'article.html?a=acdc' },
+    { t: 'How Does a Transistor Work?', k: 'Article', h: 'article.html?a=transistor' },
+    { t: 'Introduction to Logic Gates', k: 'Article', h: 'article.html?a=logic' },
+    { t: 'Semiconductor Lab', k: 'Lab', h: 'virtual_lab.html?lab=0' },
+    { t: 'AC & DC Lab', k: 'Lab', h: 'virtual_lab.html?lab=1' },
+    { t: 'Diode Lab', k: 'Lab', h: 'virtual_lab.html?lab=2' },
+    { t: 'Transistor Lab', k: 'Lab', h: 'virtual_lab.html?lab=3' },
+    { t: 'Digital Electronics Lab', k: 'Lab', h: 'virtual_lab.html?lab=4' },
+    { t: 'Logic Gates Lab', k: 'Lab', h: 'virtual_lab.html?lab=5' },
+    { t: 'Binary Number Lab', k: 'Lab', h: 'virtual_lab.html?lab=6' },
+    { t: 'Integrated Circuit Lab (555 timer)', k: 'Lab', h: 'virtual_lab.html?lab=7' },
+    { t: 'VLSI Lab (CMOS inverter)', k: 'Lab', h: 'virtual_lab.html?lab=8' },
+    { t: 'Microprocessor Lab', k: 'Lab', h: 'virtual_lab.html?lab=9' },
+    { t: 'Ohm’s Law Lab', k: 'Lab', h: 'virtual_lab.html?lab=10' },
+    { t: 'Resistor Lab (color codes)', k: 'Lab', h: 'virtual_lab.html?lab=11' },
+    { t: 'Capacitor Lab (RC charging)', k: 'Lab', h: 'virtual_lab.html?lab=12' },
+    { t: 'Popular Articles', k: 'Section', h: '#articles' },
+    { t: 'Why Choose ElectroLearn', k: 'Section', h: '#about' },
+    { t: 'FAQ & Newsletter', k: 'Section', h: '#contact' },
+    { t: 'Light the Bulb (Ohm’s law game)', k: 'Game', h: 'lightbulb.html' },
+    { t: 'Home', k: 'Section', h: '#home' }
+  ];
+  var searchBtn = document.getElementById('searchBtn');
+  var searchPanel = document.getElementById('searchPanel');
+  var searchInput = document.getElementById('searchInput');
+  var searchResults = document.getElementById('searchResults');
+
+  function renderSearch() {
+    var q = searchInput.value.trim().toLowerCase();
+    searchResults.innerHTML = '';
+    var list = SEARCH_ITEMS.filter(function (it) {
+      return !q || it.t.toLowerCase().indexOf(q) !== -1 || it.k.toLowerCase().indexOf(q) !== -1;
+    });
+    if (!list.length) {
+      var none = document.createElement('li'); none.className = 'none';
+      none.textContent = 'No results for "' + searchInput.value + '"';
+      searchResults.appendChild(none);
+      return;
+    }
+    list.slice(0, 12).forEach(function (it) {
+      var li = document.createElement('li');
+      var a = document.createElement('a'); a.href = it.h;
+      a.innerHTML = '<span></span><span class="k">' + it.k + '</span>';
+      a.firstChild.textContent = it.t;
+      li.appendChild(a); searchResults.appendChild(li);
+    });
+  }
+
+  searchBtn.addEventListener('click', function () {
+    var open = searchPanel.classList.toggle('open');
+    if (open) { renderSearch(); searchInput.focus(); }
+  });
+  searchInput.addEventListener('input', renderSearch);
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') searchPanel.classList.remove('open');
+    if (e.key === 'Enter') { var first = searchResults.querySelector('a'); if (first) window.location.href = first.getAttribute('href'); }
+  });
+
+  // ---- Placeholder links (not built yet) ----
+  var toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#161b2a;color:#dbfcff;border:1px solid rgba(0,240,255,.4);padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50';
+  document.body.appendChild(toast);
+  var toastTimer;
+  document.querySelectorAll('a[href="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      toast.textContent = (a.textContent.trim() || 'This link') + ' is not built yet.';
+      toast.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.style.opacity = '0'; }, 2200);
+    });
+  });
+
+  // ---- FAQ accordion ----
+  document.querySelectorAll('.faq-q').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.parentElement.classList.toggle('open');
+    });
+  });
+
+  // ---- Newsletter form -> Google Apps Script ----
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxA7w_xMDvtJEnMEn4QFoF_S6zxR0_hO2_gRAtN24yoSQjbNXtoKJj28ka1tzcGIveQ/exec';
+
+  var form = document.getElementById('subscribeForm');
+  var btn = document.getElementById('submitBtn');
+  var msg = document.getElementById('formMsg');
+
+  function showSuccess() {
+    msg.className = 'form-msg ok';
+    msg.textContent = 'Thanks! You are subscribed.';
+    form.reset();
+    btn.disabled = false;
+    btn.textContent = 'Subscribe Now';
+  }
+
+  function showError() {
+    msg.className = 'form-msg err';
+    msg.textContent = 'Something went wrong. Please try again.';
+    btn.disabled = false;
+    btn.textContent = 'Subscribe Now';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('name').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var phone = document.getElementById('phone').value.trim();
+
+    if (!name || !email) {
+      msg.className = 'form-msg err';
+      msg.textContent = 'Please enter your name and email.';
+      return;
+    }
+
+    msg.className = 'form-msg';
+    msg.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    var url = SCRIPT_URL + '?' + new URLSearchParams({ name: name, email: email, phone: phone });
+
+    fetch(url, { method: 'GET', mode: 'no-cors' })
+      .then(function () { showSuccess(); })
+      .catch(function () { showError(); });
+  });
+</script>
+</body>
+</html>

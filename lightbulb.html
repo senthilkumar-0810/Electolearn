@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games · ElectroLearn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0e1321; --surface:rgba(22,27,42,.72); --border:rgba(59,73,75,.3); --cyan:#00f0ff; --purple:#d0bcff; --text:#dbfcff; --muted:#b9cacb; --inset:#080e1c; --on-cyan:#00363a; --bad:#ffb4ab; --good:#00f0ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:14px; line-height:20px; min-height:100vh; display:flex; flex-direction:column; }
+  a { color:inherit; text-decoration:none; }
+  button { font:inherit; cursor:pointer; }
+  .display { font-family:'Poppins',sans-serif; }
+
+  header { background:rgba(14,19,33,.75); backdrop-filter:blur(12px); position:sticky; top:0; z-index:10; box-shadow:0 4px 6px -4px rgba(0,240,255,.05); }
+  .nav { max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 32px; gap:24px; }
+  .brand { font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; letter-spacing:-.5px; display:flex; align-items:center; gap:8px; }
+  .brand svg { width:24px; height:24px; color:var(--cyan); }
+  .menu { display:flex; gap:28px; }
+  .menu a { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--muted); }
+  .menu a.active { color:var(--cyan); font-weight:700; border-bottom:2px solid var(--cyan); padding-bottom:4px; }
+
+  main { max-width:1000px; margin:0 auto; padding:48px 32px 64px; width:100%; }
+  .eyebrow { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.48px; color:var(--cyan); text-transform:uppercase; margin-bottom:10px; }
+  h1 { font-family:'Poppins',sans-serif; font-weight:700; font-size:40px; line-height:48px; letter-spacing:-.6px; margin-bottom:10px; }
+  .lead { color:var(--muted); font-size:16px; line-height:24px; max-width:680px; margin-bottom:28px; }
+
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; backdrop-filter:blur(16px); }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+  .stat { background:var(--inset); border:1px solid rgba(59,73,75,.3); border-radius:8px; padding:12px 14px; }
+  .stat .l { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.55px; color:var(--muted); text-transform:uppercase; }
+  .stat .v { font-family:'Poppins',sans-serif; font-weight:600; font-size:22px; color:var(--cyan); display:inline-block; }
+
+  .scene { position:relative; background:var(--inset); border:1px solid rgba(59,73,75,.4); border-radius:12px; overflow:hidden; margin-bottom:20px; }
+  #scene { display:block; width:100%; height:240px; }
+  .flash-good { animation:flashGood .9s ease-out; }
+  .flash-bad { animation:flashBad .7s ease-out; }
+  .shake { animation:shake .5s; }
+
+  .target { text-align:center; font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--purple); margin-bottom:16px; }
+  .target b { color:var(--cyan); font-size:18px; }
+  .label { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.55px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .choices { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px; margin-bottom:20px; }
+  .choice { background:var(--inset); border:1px solid rgba(59,73,75,.4); color:var(--text); border-radius:8px; padding:12px; font-family:'JetBrains Mono',monospace; font-size:14px; transition:transform .15s, border-color .15s; }
+  .choice:hover:not(:disabled) { border-color:rgba(0,240,255,.5); transform:translateY(-2px); }
+  .choice.on { background:rgba(0,240,255,.15); border-color:var(--cyan); color:var(--cyan); font-weight:700; }
+  .choice:disabled { opacity:.6; cursor:default; }
+
+  .actions { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .btn { background:#242a39; border:1px solid rgba(59,73,75,.4); border-radius:8px; padding:12px 20px; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text); }
+  .btn.primary { background:linear-gradient(90deg,#00f0ff,#00dbe9); color:var(--on-cyan); font-weight:700; border:0; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+
+  .feedback { min-height:70px; border-radius:8px; padding:14px 16px; background:var(--inset); border:1px solid rgba(59,73,75,.3); font-size:14px; line-height:22px; color:var(--muted); }
+  .feedback.ok { border-color:rgba(0,240,255,.6); color:var(--text); }
+  .feedback.bad { border-color:rgba(255,180,171,.6); color:var(--text); }
+  .feedback code { font-family:'JetBrains Mono',monospace; color:var(--cyan); }
+  .pop { animation:pop .45s ease-out; }
+
+  .float { position:absolute; left:50%; top:38%; transform:translateX(-50%); font-family:'Poppins',sans-serif; font-weight:700; font-size:34px; pointer-events:none; animation:floatUp 1.4s ease-out forwards; text-shadow:0 0 12px currentColor; white-space:nowrap; }
+  .bump { animation:bump .6s ease-out; }
+
+  .final { text-align:center; padding:24px 0; }
+  .final h2 { font-family:'Poppins',sans-serif; font-weight:700; font-size:32px; margin-bottom:8px; }
+  .final p { color:var(--muted); margin-bottom:20px; }
+
+  .howto { margin-top:28px; color:var(--muted); font-size:14px; line-height:22px; }
+  .howto b { color:var(--text); }
+
+  footer { background:var(--inset); border-top:1px solid rgba(59,73,75,.2); padding:32px; text-align:center; color:var(--muted); margin-top:auto; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#161b2a; border:1px solid rgba(0,240,255,.4); padding:10px 18px; border-radius:10px; font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; }
+
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
+  @keyframes flashGood { 0%{box-shadow:inset 0 0 0 0 rgba(0,240,255,0)} 25%{box-shadow:inset 0 0 0 4px rgba(0,240,255,.9), inset 0 0 60px rgba(0,240,255,.35)} 100%{box-shadow:inset 0 0 0 0 rgba(0,240,255,0)} }
+  @keyframes flashBad { 0%{box-shadow:inset 0 0 0 0 rgba(255,80,80,0), inset 0 0 0 rgba(255,80,80,0)} 25%{box-shadow:inset 0 0 0 4px rgba(255,80,80,.9), inset 0 0 70px rgba(255,80,80,.35)} 100%{box-shadow:inset 0 0 0 0 rgba(255,80,80,0)} }
+  @keyframes pop { 0%{transform:scale(.96);opacity:.4} 60%{transform:scale(1.02);opacity:1} 100%{transform:scale(1)} }
+  @keyframes bump { 0%{transform:scale(1)} 35%{transform:scale(1.5);color:#ffffff} 100%{transform:scale(1)} }
+  @keyframes floatUp { 0%{opacity:0;transform:translate(-50%,10px) scale(.8)} 15%{opacity:1;transform:translate(-50%,0) scale(1.1)} 100%{opacity:0;transform:translate(-50%,-70px) scale(1)} }
+
+  @media (max-width:800px) { .menu { display:none; } h1 { font-size:32px; line-height:40px; } .stats { grid-template-columns:1fr 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>ElectroLearn
+    </a>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="articles.html">Articles</a>
+      <a href="virtual_lab.html">Virtual Lab</a>
+      <a class="active" href="games.html">Games</a>
+      <a href="index.html#about">About Us</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="eyebrow">Play &amp; Learn</div>
+  <h1 class="display">Light the Bulb</h1>
+  <p class="lead">A 9 V battery powers a bulb through a resistor. Each round, the bulb needs a specific current. Pick the resistor that gives that current, close the switch, and check your answer.</p>
+
+  <div class="panel">
+    <div class="stats">
+      <div class="stat"><div class="l">Round</div><div class="v" id="roundVal">1 / 10</div></div>
+      <div class="stat"><div class="l">Score</div><div class="v" id="scoreVal">0</div></div>
+      <div class="stat"><div class="l">Attempts</div><div class="v" id="attVal">0 / 3</div></div>
+    </div>
+
+    <div class="scene" id="sceneWrap"><canvas id="scene"></canvas></div>
+
+    <div id="play">
+      <div class="target">Target current: <b id="targetVal">—</b></div>
+      <div class="label">Choose a resistor</div>
+      <div class="choices" id="choices"></div>
+      <div class="actions">
+        <button class="btn primary" id="measureBtn">Close switch &amp; measure</button>
+        <button class="btn" id="nextBtn" disabled>Next round &rarr;</button>
+      </div>
+      <div class="feedback" id="feedback">Pick a resistor, then close the switch to test it.</div>
+    </div>
+
+    <div class="final" id="final" style="display:none">
+      <h2 id="finalScore"></h2>
+      <p id="finalMsg"></p>
+      <button class="btn primary" id="againBtn">Play again</button>
+    </div>
+  </div>
+
+  <div class="howto">
+    <p><b>How scoring works:</b> correct on your first try earns 10 points, second try 5 points, third try 2 points. After three wrong tries the answer is revealed and the round ends with no points.</p>
+    <p style="margin-top:10px"><b>The physics:</b> Ohm’s law says I = V ÷ R. With 9 V across the bulb circuit, a 330 Ω resistor gives 9 ÷ 330 ≈ 27 mA.</p>
+  </div>
+</main>
+
+<footer>&copy; 2025 ElectroLearn. Understand Electronics. Experiment. Innovate.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var V = 9;
+  var RES = [100, 150, 220, 330, 470, 680, 1000];
+  var TOTAL = 10, TOL = 0.05, MAX_ATTEMPTS = 3;
+  var POINTS = [10, 5, 2];
+
+  var S = {};
+  function resetGame() { S = { round: 0, score: 0, celebrate: 0 }; }
+  resetGame();
+
+  var canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+  var sceneWrap = document.getElementById('sceneWrap');
+  var choicesEl = document.getElementById('choices'), feedbackEl = document.getElementById('feedback');
+  var measureBtn = document.getElementById('measureBtn'), nextBtn = document.getElementById('nextBtn');
+  var scoreEl = document.getElementById('scoreVal');
+  var t = 0, glow = 0, glowTarget = 0, lastNow = performance.now(), particles = [], shakeT = 0;
+
+  function toast(msg) {
+    var el = document.getElementById('toast'); el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(toast.tt); toast.tt = setTimeout(function () { el.style.opacity = '0'; }, 1800);
+  }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function mA(r) { return V / r * 1000; }
+  function fmtR(r) { return r >= 1000 ? (r / 1000) + ' kΩ' : r + ' Ω'; }
+  function restartAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  // ---- visual feedback helpers ----
+  function floatText(text, color) {
+    var d = document.createElement('div');
+    d.className = 'float'; d.textContent = text; d.style.color = color;
+    sceneWrap.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1500);
+  }
+  function burstConfetti(n) {
+    var cols = ['#00f0ff', '#d0bcff', '#ffe9a8', '#ffffff'];
+    for (var i = 0; i < n; i++) {
+      particles.push({ x: canvas.clientWidth * (0.3 + Math.random() * 0.4), y: canvas.clientHeight * 0.45,
+        vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 9 - 2, g: 0.22, life: 1,
+        c: cols[i % cols.length], s: 3 + Math.random() * 4, spin: Math.random() * 6, rect: true });
+    }
+  }
+  function burstSparks(n) {
+    var cols = ['#ffb4ab', '#ff6b6b', '#ffd27a'];
+    for (var i = 0; i < n; i++) {
+      var ang = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 5;
+      particles.push({ x: canvas.clientWidth * 0.82, y: canvas.clientHeight / 2,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 2, g: 0.18, life: 1,
+        c: cols[i % cols.length], s: 2 + Math.random() * 3, spin: 0, rect: false });
+    }
+  }
+  function shake() { restartAnim(sceneWrap, 'shake'); shakeT = 0.5; }
+
+  // ---- stats ----
+  function bumpScore() { restartAnim(scoreEl, 'bump'); }
+  function renderStats() {
+    document.getElementById('roundVal').textContent = S.round + ' / ' + TOTAL;
+    scoreEl.textContent = S.score;
+    document.getElementById('attVal').textContent = (S.attempts || 0) + ' / ' + MAX_ATTEMPTS;
+  }
+
+  function setFeedback(html, cls) {
+    feedbackEl.className = 'feedback' + (cls ? ' ' + cls : '');
+    feedbackEl.innerHTML = html;
+    restartAnim(feedbackEl, 'pop');
+  }
+
+  function renderChoices() {
+    choicesEl.innerHTML = '';
+    S.options.forEach(function (r) {
+      var b = document.createElement('button');
+      b.className = 'choice' + (S.selected === r ? ' on' : '');
+      b.textContent = fmtR(r);
+      b.disabled = S.solved;
+      b.addEventListener('click', function () { if (!S.solved) { S.selected = r; renderChoices(); } });
+      choicesEl.appendChild(b);
+    });
+  }
+
+  function newRound() {
+    S.round++;
+    S.answer = RES[Math.floor(Math.random() * RES.length)];
+    S.target = mA(S.answer);
+    S.selected = null; S.attempts = 0; S.solved = false; S.switchOn = false;
+    var others = RES.filter(function (r) { return r !== S.answer; });
+    S.options = shuffle(shuffle(others).slice(0, 5).concat([S.answer]));
+    glowTarget = 0;
+    measureBtn.disabled = false; nextBtn.disabled = true; nextBtn.textContent = 'Next round →';
+    document.getElementById('targetVal').textContent = Math.round(S.target) + ' mA';
+    setFeedback('Pick a resistor, then close the switch to test it.', '');
+    renderChoices(); renderStats();
+  }
+
+  function explainText(measured) {
+    return 'Ohm’s law: I = V ÷ R = 9 V ÷ ' + S.selected + ' Ω = <code>' + Math.round(measured) + ' mA</code>. ' +
+           'Target was <code>' + Math.round(S.target) + ' mA</code>.';
+  }
+
+  function endRound() {
+    measureBtn.disabled = true;
+    nextBtn.disabled = false;
+    nextBtn.textContent = S.round >= TOTAL ? 'See final score →' : 'Next round →';
+    renderChoices(); renderStats();
+  }
+
+  // ---- main action: check the selected resistor ----
+  measureBtn.addEventListener('click', function () {
+    if (S.solved) return;
+    if (!S.selected) { toast('Pick a resistor first'); return; }
+
+    S.switchOn = true;
+    S.attempts++;
+    var measured = mA(S.selected);
+    glowTarget = Math.min(1, measured / 90);
+    var isCorrect = Math.abs(measured - S.target) / S.target <= TOL;
+
+    if (isCorrect) {
+      var pts = POINTS[Math.min(S.attempts, POINTS.length) - 1];
+      S.score += pts;
+      S.solved = true;
+      renderStats();
+      bumpScore();
+      floatText('+' + pts, '#00f0ff');
+      burstConfetti(90);
+      restartAnim(sceneWrap, 'flash-good');
+      setFeedback('<b>Correct! 🎉</b> The bulb is glowing at the right brightness. You earned <b>+' + pts + ' points</b>.<br>' + explainText(measured), 'ok');
+      endRound();
+    } else if (S.attempts >= MAX_ATTEMPTS) {
+      S.solved = true;
+      glowTarget = 0;
+      burstSparks(45);
+      shake();
+      restartAnim(sceneWrap, 'flash-bad');
+      setFeedback('<b>Out of tries.</b> The bulb fizzled. The answer was <b>' + fmtR(S.answer) + '</b>.<br>' + explainText(measured), 'bad');
+      endRound();
+    } else {
+      shake();
+      burstSparks(14);
+      setFeedback('<b>Not quite.</b> ' + (measured > S.target ? 'Too bright: pick a larger resistor.' : 'Too dim: pick a smaller resistor.') +
+                  ' Attempts left: ' + (MAX_ATTEMPTS - S.attempts) + '.<br>' + explainText(measured), 'bad');
+      renderStats(); renderChoices();
+    }
+  });
+
+  nextBtn.addEventListener('click', function () {
+    if (S.round >= TOTAL) { showFinal(); return; }
+    newRound();
+  });
+
+  function showFinal() {
+    document.getElementById('play').style.display = 'none';
+    var f = document.getElementById('final'); f.style.display = 'block';
+    var max = TOTAL * POINTS[0], pct = Math.round(S.score / max * 100);
+    document.getElementById('finalScore').textContent = 'Final score: ' + S.score + ' / ' + max;
+    document.getElementById('finalMsg').textContent = pct >= 80 ? 'Excellent! You have a good feel for Ohm’s law.' :
+      pct >= 50 ? 'Good work. Try the Diode and Transistor labs next.' : 'Keep practicing. Use I = V ÷ R and try again.';
+    if (pct >= 50) S.celebrate = 2.5;
+  }
+
+  document.getElementById('againBtn').addEventListener('click', function () {
+    resetGame();
+    document.getElementById('final').style.display = 'none';
+    document.getElementById('play').style.display = 'block';
+    newRound();
+  });
+
+  // ---- drawing ----
+  function resize() {
+    var dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function drawWire(x1, y1, x2, y2, on) {
+    ctx.strokeStyle = on ? '#00f0ff' : '#3b494b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+
+  function draw(now) {
+    var dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now; t += dt;
+    glow += (glowTarget - glow) * Math.min(1, dt * 6);
+    if (shakeT > 0) shakeT -= dt;
+    if (S.celebrate > 0) { S.celebrate -= dt; if (Math.random() < 0.25) burstConfetti(10); }
+
+    var w = canvas.clientWidth, h = canvas.clientHeight, cy = h / 2;
+    ctx.fillStyle = '#080e1c'; ctx.fillRect(0, 0, w, h);
+
+    var on = S.switchOn && S.selected;
+    var xB = w * 0.12, xS = w * 0.34, xR = w * 0.56, xL = w * 0.82;
+    var top = cy - 60, bot = cy + 60;
+
+    drawWire(xB, top, xL, top, true); drawWire(xL, top, xL, bot, true);
+    drawWire(xL, bot, xB, bot, true); drawWire(xB, bot, xB, top, true);
+
+    // battery
+    ctx.fillStyle = '#242a39'; ctx.fillRect(xB - 16, cy - 30, 32, 60);
+    ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2; ctx.strokeRect(xB - 16, cy - 30, 32, 60);
+    ctx.fillStyle = '#dbfcff'; ctx.font = '12px JetBrains Mono, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('9 V', xB, cy + 5); ctx.fillText('+', xB, top - 20); ctx.fillText('−', xB, bot + 20);
+
+    // switch
+    var swOpen = !S.switchOn;
+    ctx.strokeStyle = '#b9cacb'; ctx.lineWidth = 3; ctx.beginPath();
+    ctx.moveTo(xS - 22, top); ctx.lineTo(xS - 4, top); ctx.moveTo(xS + 4, top); ctx.lineTo(xS + 22, top); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xS - 4, top); ctx.lineTo(xS + (swOpen ? 14 : 4), top - (swOpen ? 16 : 0)); ctx.stroke();
+    ctx.fillStyle = '#b9cacb'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(swOpen ? 'SWITCH OPEN' : 'SWITCH CLOSED', xS, top - 30);
+
+    // resistor
+    ctx.strokeStyle = S.selected ? '#d0bcff' : '#3b494b'; ctx.lineWidth = 2.5; ctx.beginPath();
+    var rx0 = xR - 30, rx1 = xR + 30, zig = 8;
+    ctx.moveTo(rx0, top);
+    for (var i = 0; i < 6; i++) ctx.lineTo(rx0 + (i + 0.5) * (rx1 - rx0) / 6, top + (i % 2 ? zig : -zig));
+    ctx.lineTo(rx1, top); ctx.stroke();
+    ctx.fillStyle = '#d0bcff'; ctx.textAlign = 'center';
+    ctx.fillText(S.selected ? fmtR(S.selected) : '? Ω', xR, top - 22);
+
+    // bulb
+    var b = on ? glow : 0;
+    if (b > 0.02) {
+      var grd = ctx.createRadialGradient(xL, cy, 4, xL, cy, 95);
+      grd.addColorStop(0, 'rgba(255,240,180,' + (0.9 * b) + ')');
+      grd.addColorStop(1, 'rgba(255,240,180,0)');
+      ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(xL, cy, 95, 0, 7); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(xL, cy, 22, 0, 7);
+    ctx.fillStyle = b > 0.02 ? 'rgba(255,240,180,' + (0.3 + 0.7 * b) + ')' : '#242a39';
+    ctx.fill(); ctx.strokeStyle = b > 0.02 ? '#ffe9a8' : '#3b494b'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#b9cacb'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('BULB', xL, bot + 30);
+
+    // current dots
+    if (on && glow > 0.05) {
+      var L = 2 * (xL - xB) + 2 * (bot - top), speed = 0.2 + Math.min(1, glow) * 0.6;
+      for (var k = 0; k < 12; k++) {
+        var d = (((t * speed + k / 12) % 1)) * L, x, y;
+        var seg1 = xL - xB, seg2 = bot - top;
+        if (d < seg1) { x = xB + d; y = top; }
+        else if (d < seg1 + seg2) { x = xL; y = top + (d - seg1); }
+        else if (d < 2 * seg1 + seg2) { x = xL - (d - seg1 - seg2); y = bot; }
+        else { x = xB; y = bot - (d - 2 * seg1 - seg2); }
+        ctx.fillStyle = '#00f0ff'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+      }
+    }
+
+    // particles
+    for (var p = particles.length - 1; p >= 0; p--) {
+      var q = particles[p];
+      q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life -= dt * 0.9;
+      if (q.life <= 0 || q.y > h + 20) { particles.splice(p, 1); continue; }
+      ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.c;
+      if (q.rect) { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.spin + t * 3); ctx.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * 0.6); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  newRound();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

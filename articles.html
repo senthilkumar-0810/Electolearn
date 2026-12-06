@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Articles · ElectroLearn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0e1321; --surface:rgba(22,27,42,.72); --border:rgba(59,73,75,.3); --cyan:#00f0ff; --purple:#d0bcff; --text:#dbfcff; --muted:#b9cacb; --inset:#080e1c; --on-cyan:#00363a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:14px; line-height:20px; min-height:100vh; display:flex; flex-direction:column; }
+  a { color:inherit; text-decoration:none; }
+  button, input { font:inherit; }
+  .mono { font-family:'JetBrains Mono',monospace; }
+  .display { font-family:'Poppins',sans-serif; }
+
+  header { background:rgba(14,19,33,.75); backdrop-filter:blur(12px); position:sticky; top:0; z-index:10; box-shadow:0 4px 6px -4px rgba(0,240,255,.05); }
+  .nav { max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 32px; }
+  .brand { font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; letter-spacing:-.5px; display:flex; align-items:center; gap:8px; }
+  .brand svg { width:24px; height:24px; color:var(--cyan); }
+  .menu { display:flex; gap:32px; }
+  .menu a { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--muted); }
+  .menu a.active { color:var(--cyan); font-weight:700; border-bottom:2px solid var(--cyan); padding-bottom:4px; }
+
+  .wrap { max-width:1280px; margin:0 auto; padding:0 32px; width:100%; }
+  .intro { padding:64px 0 32px; }
+  .eyebrow { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.48px; color:var(--cyan); text-transform:uppercase; margin-bottom:10px; }
+  h1 { font-family:'Poppins',sans-serif; font-weight:700; font-size:40px; line-height:48px; letter-spacing:-.6px; margin-bottom:12px; }
+  .intro p { color:var(--muted); font-size:16px; line-height:24px; max-width:640px; }
+
+  .toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin:24px 0 32px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { background:var(--surface); border:1px solid var(--border); color:var(--muted); border-radius:9999px; padding:7px 16px; font-family:'JetBrains Mono',monospace; font-size:12px; cursor:pointer; }
+  .chip.on { background:rgba(0,240,255,.15); border-color:rgba(0,240,255,.4); color:var(--cyan); font-weight:700; }
+  .search { background:var(--inset); border:1px solid rgba(59,73,75,.5); border-radius:8px; padding:10px 14px; color:var(--text); width:280px; outline:none; }
+  .search:focus { border-color:var(--cyan); }
+
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; padding-bottom:64px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:25px; display:flex; flex-direction:column; gap:14px; backdrop-filter:blur(16px); }
+  .card-top { display:flex; justify-content:space-between; align-items:center; }
+  .tag { background:rgba(0,240,255,.15); border:1px solid rgba(0,240,255,.3); color:var(--cyan); border-radius:9999px; padding:5px 11px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.55px; }
+  .tag.i { background:rgba(87,27,193,.3); border-color:rgba(208,188,255,.3); color:var(--purple); }
+  .meta { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:.55px; }
+  .card h2 { font-family:'Poppins',sans-serif; font-weight:600; font-size:20px; line-height:28px; }
+  .card p { color:var(--muted); font-size:14px; line-height:20px; flex:1; }
+  .read { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--cyan); }
+  .empty { color:var(--muted); grid-column:1 / -1; padding:24px 0; }
+
+  footer { background:var(--inset); border-top:1px solid rgba(59,73,75,.2); padding:32px; text-align:center; color:var(--muted); margin-top:auto; }
+
+  @media (max-width:800px) { .grid { grid-template-columns:1fr; } .menu { display:none; } .search { width:100%; } h1 { font-size:32px; line-height:40px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>ElectroLearn
+    </a>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a class="active" href="articles.html">Articles</a>
+      <a href="virtual_lab.html">Virtual Lab</a>
+      <a href="games.html">Games</a>
+      <a href="index.html#about">About Us</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div class="eyebrow">Knowledge Base</div>
+    <h1 class="display">All Articles</h1>
+    <p>Simple, practical guides to electronics. Filter by level or search by topic.</p>
+  </section>
+
+  <div class="toolbar">
+    <div class="chips" id="chips">
+      <button class="chip on" data-level="All">All</button>
+      <button class="chip" data-level="Beginner">Beginner</button>
+      <button class="chip" data-level="Intermediate">Intermediate</button>
+      <button class="chip" data-level="Advanced">Advanced</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Search articles..." autocomplete="off">
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>&copy; 2025 ElectroLearn. Understand Electronics. Experiment. Innovate.</footer>
+
+<script>
+  var ARTICLES = [
+    { slug: 'semiconductor', level: 'Beginner', time: '6 min read', title: 'What is a Semiconductor?', desc: 'Discover how silicon doping creates P-type and N-type materials that power modern electronics.' },
+    { slug: 'acdc', level: 'Beginner', time: '5 min read', title: 'Difference Between AC and DC', desc: 'Understand alternating vs. direct current, waveforms, and why power grids rely on AC.' },
+    { slug: 'transistor', level: 'Intermediate', time: '8 min read', title: 'How Does a Transistor Work?', desc: 'Explore BJT and MOSFET switching principles, amplification, and digital logic building blocks.' },
+    { slug: 'logic', level: 'Beginner', time: '7 min read', title: 'Introduction to Logic Gates', desc: 'Learn AND, OR, NOT, NAND, and XOR truth tables and how CPUs perform binary math.' },
+    { slug: "ohm", level: "Beginner", time: "5 min read", title: "Ohm’s Law Explained", desc: "The one relationship that ties voltage, current, and resistance together." },
+    { slug: "resistor", level: "Beginner", time: "6 min read", title: "Resistors and Color Codes", desc: "How resistors limit current, and how to read their values from colored bands." },
+    { slug: "capacitor", level: "Intermediate", time: "7 min read", title: "Capacitors: Storing Charge", desc: "How capacitors store energy, and why an RC circuit takes time to charge." },
+    { slug: "diode", level: "Intermediate", time: "6 min read", title: "How Diodes Work", desc: "Why a diode lets current pass one way, and what its forward voltage drop means." },
+    { slug: "ic555", level: "Intermediate", time: "8 min read", title: "The 555 Timer Explained", desc: "One of the most popular chips ever made, and how it generates square waves." },
+    { slug: "cmos", level: "Advanced", time: "9 min read", title: "How a CMOS Inverter Works", desc: "The basic building block of modern chips, built from one PMOS and one NMOS transistor." }
+  ];
+
+  var level = 'All', query = '';
+  var grid = document.getElementById('grid');
+
+  function render() {
+    var q = query.trim().toLowerCase();
+    var list = ARTICLES.filter(function (a) {
+      var okLevel = level === 'All' || a.level === level;
+      var okQ = !q || (a.title + ' ' + a.desc).toLowerCase().indexOf(q) !== -1;
+      return okLevel && okQ;
+    });
+    grid.innerHTML = '';
+    if (!list.length) {
+      var e = document.createElement('div'); e.className = 'empty';
+      e.textContent = 'No articles match your filters.';
+      grid.appendChild(e); return;
+    }
+    list.forEach(function (a) {
+      var card = document.createElement('a');
+      card.className = 'card'; card.href = 'article.html?a=' + a.slug;
+      card.innerHTML =
+        '<div class="card-top"><span class="tag ' + (a.level !== 'Beginner' ? 'i' : '') + '">' + a.level + '</span>' +
+        '<span class="meta">' + a.time + '</span></div>' +
+        '<h2></h2><p></p><span class="read">Read More &rarr;</span>';
+      card.querySelector('h2').textContent = a.title;
+      card.querySelector('p').textContent = a.desc;
+      grid.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll('.chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); level = b.getAttribute('data-level'); render();
+    });
+  });
+  document.getElementById('q').addEventListener('input', function (e) { query = e.target.value; render(); });
+
+  render();
+</script>
+</body>
+</html>

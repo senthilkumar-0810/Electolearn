@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games · ElectroLearn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0e1321; --surface:rgba(22,27,42,.72); --border:rgba(59,73,75,.3); --cyan:#00f0ff; --purple:#d0bcff; --text:#dbfcff; --muted:#b9cacb; --inset:#080e1c; --on-cyan:#00363a; --bad:#ffb4ab; --gold:#ffd27a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:14px; line-height:20px; min-height:100vh; display:flex; flex-direction:column; }
+  a { color:inherit; text-decoration:none; }
+  button { font:inherit; cursor:pointer; }
+  .display { font-family:'Poppins',sans-serif; }
+  .mono { font-family:'JetBrains Mono',monospace; }
+
+  header { background:rgba(14,19,33,.75); backdrop-filter:blur(12px); position:sticky; top:0; z-index:10; box-shadow:0 4px 6px -4px rgba(0,240,255,.05); }
+  .nav { max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 32px; gap:24px; }
+  .brand { font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; letter-spacing:-.5px; display:flex; align-items:center; gap:8px; }
+  .brand svg { width:24px; height:24px; color:var(--cyan); }
+  .menu { display:flex; gap:28px; }
+  .menu a { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--muted); }
+  .menu a.active { color:var(--cyan); font-weight:700; border-bottom:2px solid var(--cyan); padding-bottom:4px; }
+
+  main { max-width:1100px; margin:0 auto; padding:40px 32px 64px; width:100%; flex:1; }
+  .eyebrow { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.48px; color:var(--cyan); text-transform:uppercase; margin-bottom:10px; }
+  h1 { font-family:'Poppins',sans-serif; font-weight:700; font-size:38px; line-height:46px; letter-spacing:-.6px; margin-bottom:10px; }
+  h2 { font-family:'Poppins',sans-serif; font-weight:700; font-size:26px; line-height:34px; margin-bottom:6px; }
+  .lead { color:var(--muted); font-size:16px; line-height:24px; max-width:700px; margin-bottom:28px; }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; backdrop-filter:blur(16px); }
+
+  .screen { display:none; }
+  .screen.on { display:block; }
+
+  /* hub */
+  .hub { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px; }
+  .gcard { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; text-align:left; color:var(--text); display:flex; flex-direction:column; gap:10px; transition:transform .2s, border-color .2s, box-shadow .2s; }
+  .gcard:hover { transform:translateY(-4px); border-color:rgba(0,240,255,.5); box-shadow:0 12px 30px -10px rgba(0,240,255,.25); }
+  .gcard .emo { font-size:36px; }
+  .gcard h3 { font-family:'Poppins',sans-serif; font-weight:600; font-size:18px; line-height:24px; }
+  .gcard .art { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); }
+  .gcard .best { font-size:13px; color:var(--gold); margin-top:auto; }
+  .bonus { margin-top:28px; }
+
+  /* level select */
+  .back { background:none; border:0; color:var(--cyan); font-family:'JetBrains Mono',monospace; font-size:13px; margin-bottom:18px; }
+  .levels { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:18px; }
+  .lvl { background:var(--inset); border:1px solid rgba(59,73,75,.4); border-radius:12px; padding:20px; display:flex; flex-direction:column; gap:10px; }
+  .lvl.locked { opacity:.45; }
+  .lvl h4 { font-family:'Poppins',sans-serif; font-weight:600; font-size:18px; }
+  .lvl .tag { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.5px; text-transform:uppercase; }
+  .easy .tag { color:#43a047; } .medium .tag { color:var(--gold); } .hard .tag { color:var(--bad); }
+  .stars { font-size:20px; letter-spacing:4px; color:var(--gold); }
+  .btn { background:linear-gradient(90deg,#00f0ff,#00dbe9); color:var(--on-cyan); border:0; border-radius:8px; padding:11px 18px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; margin-top:auto; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn.ghost { background:#242a39; color:var(--text); border:1px solid rgba(59,73,75,.5); font-weight:500; }
+
+  /* play */
+  .hud { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+  .pill { background:var(--inset); border:1px solid rgba(59,73,75,.4); border-radius:9999px; padding:6px 14px; font-family:'JetBrains Mono',monospace; font-size:12px; }
+  .pill b { color:var(--cyan); }
+  .progress { height:8px; background:#242a39; border-radius:9999px; overflow:hidden; margin-bottom:18px; }
+  .progress > div { height:100%; width:0; background:linear-gradient(90deg,#00f0ff,#d0bcff); transition:width .4s; }
+  .timer { height:6px; background:#242a39; border-radius:9999px; overflow:hidden; margin-bottom:18px; display:none; }
+  .timer.on { display:block; }
+  .timer > div { height:100%; width:100%; background:var(--bad); transition:width .1s linear; }
+  .qcard { background:var(--inset); border:1px solid rgba(59,73,75,.4); border-radius:14px; padding:24px; position:relative; overflow:hidden; }
+  .qnum { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--purple); letter-spacing:.5px; margin-bottom:8px; }
+  .qtext { font-family:'Poppins',sans-serif; font-weight:600; font-size:20px; line-height:28px; margin-bottom:18px; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
+  .opt { background:var(--surface); border:1px solid rgba(59,73,75,.5); color:var(--text); border-radius:10px; padding:14px; font-size:15px; text-align:left; transition:transform .15s, border-color .15s; }
+  .opt:hover:not(:disabled) { transform:translateY(-2px); border-color:var(--cyan); }
+  .opt:disabled { cursor:default; opacity:.7; }
+  .opt.right { border-color:#43a047; background:rgba(67,160,71,.2); opacity:1; }
+  .opt.wrong { border-color:var(--bad); background:rgba(255,180,171,.12); opacity:1; }
+  .sl-val { font-family:'Poppins',sans-serif; font-size:34px; font-weight:700; color:var(--cyan); text-align:center; margin:8px 0 14px; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:8px; border-radius:9999px; background:#242a39; outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--cyan); box-shadow:0 0 12px rgba(0,240,255,.7); cursor:pointer; }
+  input[type=range]::-moz-range-thumb { width:22px; height:22px; border:0; border-radius:50%; background:var(--cyan); cursor:pointer; }
+  .seq { display:flex; flex-wrap:wrap; gap:8px; min-height:44px; margin:14px 0; padding:10px; border:1px dashed rgba(0,240,255,.4); border-radius:10px; }
+  .chip { background:rgba(0,240,255,.15); border:1px solid rgba(0,240,255,.4); border-radius:8px; padding:8px 12px; color:var(--cyan); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .feedback { margin-top:18px; border-radius:10px; padding:14px 16px; background:var(--surface); border:1px solid rgba(59,73,75,.4); line-height:22px; display:none; }
+  .feedback.on { display:block; animation:pop .45s ease-out; }
+  .feedback.ok { border-color:rgba(0,240,255,.6); }
+  .feedback.bad { border-color:rgba(255,180,171,.6); }
+  .feedback b { font-family:'Poppins',sans-serif; font-size:16px; }
+
+  /* results */
+  .result { text-align:center; padding:20px 0; }
+  .result .big { font-size:54px; margin-bottom:6px; }
+  .result .stars { font-size:34px; margin-bottom:12px; }
+  .result p { color:var(--muted); margin-bottom:18px; font-size:15px; }
+  .result .row { justify-content:center; }
+
+  footer { background:var(--inset); border-top:1px solid rgba(59,73,75,.2); padding:32px; text-align:center; color:var(--muted); margin-top:auto; }
+  #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:40; }
+  .float { position:fixed; left:50%; top:40%; transform:translateX(-50%); font-family:'Poppins',sans-serif; font-weight:700; font-size:36px; pointer-events:none; z-index:41; animation:floatUp 1.4s ease-out forwards; text-shadow:0 0 14px currentColor; }
+  .shake { animation:shake .5s; }
+  .flash-good { animation:flashGood .9s ease-out; }
+  .flash-bad { animation:flashBad .7s ease-out; }
+  .bump { animation:bump .6s ease-out; }
+
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
+  @keyframes flashGood { 0%{box-shadow:inset 0 0 0 0 rgba(0,240,255,0)} 25%{box-shadow:inset 0 0 0 4px rgba(0,240,255,.9), inset 0 0 60px rgba(0,240,255,.35)} 100%{box-shadow:inset 0 0 0 0 rgba(0,240,255,0)} }
+  @keyframes flashBad { 0%{box-shadow:inset 0 0 0 0 rgba(255,80,80,0)} 25%{box-shadow:inset 0 0 0 4px rgba(255,80,80,.9), inset 0 0 70px rgba(255,80,80,.35)} 100%{box-shadow:inset 0 0 0 0 rgba(255,80,80,0)} }
+  @keyframes pop { 0%{transform:scale(.96);opacity:.4} 60%{transform:scale(1.02);opacity:1} 100%{transform:scale(1)} }
+  @keyframes bump { 0%{transform:scale(1)} 35%{transform:scale(1.5)} 100%{transform:scale(1)} }
+  @keyframes floatUp { 0%{opacity:0;transform:translate(-50%,10px) scale(.8)} 15%{opacity:1;transform:translate(-50%,0) scale(1.1)} 100%{opacity:0;transform:translate(-50%,-80px)} }
+
+  @media (max-width:800px) { .menu { display:none; } h1 { font-size:30px; line-height:38px; } .levels { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>ElectroLearn
+    </a>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="articles.html">Articles</a>
+      <a href="virtual_lab.html">Virtual Lab</a>
+      <a class="active" href="games.html">Games</a>
+      <a href="index.html#about">About Us</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HUB -->
+  <section class="screen on" id="hub">
+    <div class="eyebrow">Play &amp; Learn</div>
+    <h1 class="display">Electronics Game Hub</h1>
+    <p class="lead">Each game matches one article. Play Easy, Medium and Hard levels, earn stars, and unlock the next level. Answer quickly on Hard levels to build combos.</p>
+    <div class="hub" id="hubGrid"></div>
+    <div class="bonus panel">
+      <div class="eyebrow">Bonus game</div>
+      <h3 class="display" style="font-size:20px;margin-bottom:6px">Light the Bulb</h3>
+      <p style="color:var(--muted);margin-bottom:14px">Pick the resistor that gives the bulb its target current. Uses Ohm’s law.</p>
+      <a class="btn" href="lightbulb.html" style="display:inline-block;margin-top:0">Play Light the Bulb →</a>
+    </div>
+  </section>
+
+  <!-- LEVEL SELECT -->
+  <section class="screen" id="levels">
+    <button class="back" data-back="hub">&larr; All games</button>
+    <div class="eyebrow" id="lvlArt"></div>
+    <h2 class="display" id="lvlTitle"></h2>
+    <p class="lead" id="lvlBlurb" style="margin-bottom:6px"></p>
+    <div class="levels" id="levelCards"></div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="play">
+    <button class="back" data-back="levels">&larr; Levels</button>
+    <div class="hud">
+      <span class="pill" id="pLevel">Easy</span>
+      <span class="pill">Score <b id="pScore">0</b></span>
+      <span class="pill">Combo <b id="pCombo">x0</b></span>
+      <span class="pill">Question <b id="pQ">1/3</b></span>
+    </div>
+    <div class="progress"><div id="pBar"></div></div>
+    <div class="timer" id="pTimer"><div id="pTimerBar"></div></div>
+    <div class="qcard" id="qcard">
+      <div class="qnum" id="qNum"></div>
+      <div class="qtext" id="qText"></div>
+      <div id="qBody"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="row" id="qActions"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="result">
+    <div class="panel result" id="resultBox"></div>
+  </section>
+</main>
+
+<footer>&copy; 2025 ElectroLearn. Understand Electronics. Experiment. Innovate.</footer>
+<canvas id="fx"></canvas>
+
+<script>
+(function () {
+  // ======================= GAME DATA =======================
+  // mcq: o = options, a = correct index
+  // slider: min, max, step, unit, target, tol
+  // order: items, a = correct order (indices into items)
+  var GAMES = [
+    { id:'semi', emoji:'🔬', title:'Doping Quest', art:'What is a Semiconductor?', blurb:'Sort out electrons, holes and doping levels.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'Which element added to silicon creates N-type material?', o:['Boron','Phosphorus','Carbon'], a:1, why:'Phosphorus has five outer electrons, so it donates an extra free electron.' },
+          { t:'mcq', q:'What are the majority carriers in P-type silicon?', o:['Electrons','Holes','Protons'], a:1, why:'Boron leaves holes, which carry positive charge and dominate in P-type silicon.' },
+          { t:'mcq', q:'How well does pure silicon conduct at room temperature?', o:['Very well','Very poorly','Like copper'], a:1, why:'The energy gap is large enough that few electrons are free at 300 K.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'mcq', q:'N-type silicon has n = 10¹⁵ cm⁻³ and ni = 10¹⁰ cm⁻³. What is p?', o:['10⁵ cm⁻³','10²⁵ cm⁻³','10¹⁰ cm⁻³'], a:0, why:'n × p = ni², so p = 10²⁰ ÷ 10¹⁵ = 10⁵ cm⁻³.' },
+          { t:'order', q:'Order these from lowest to highest conductivity.', items:['Copper','Glass (insulator)','Pure silicon'], a:[1,2,0], why:'Glass holds electrons tightly, silicon conducts a little, copper conducts very well.' },
+          { t:'mcq', q:'What happens to the conductivity of silicon when it is heated?', o:['Decreases','Increases','Stays the same'], a:1, why:'Heat creates more electron-hole pairs, unlike metals where heat increases resistance.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'slider', q:'Set the N-type doping so that n = 10^x cm⁻³ with n = 10¹⁵. What is x?', min:10, max:20, step:1, unit:'', target:15, tol:0, why:'The exponent of 10¹⁵ is 15.' },
+          { t:'mcq', q:'N-type with n = 10¹² and ni = 10¹⁰. What is p?', o:['10⁸ cm⁻³','10²² cm⁻³','10⁵ cm⁻³'], a:0, why:'p = 10²⁰ ÷ 10¹² = 10⁸ cm⁻³.' },
+          { t:'order', q:'Order by doping density, lowest first.', items:['Heavily doped (10¹⁸)','Intrinsic (10¹⁰)','Lightly doped (10¹³)'], a:[1,2,0], why:'Intrinsic silicon has no added impurities, so it has the fewest carriers from doping.' }
+        ]}
+      ]},
+
+    { id:'acdc', emoji:'⚡', title:'Wave Rider', art:'Difference Between AC and DC', blurb:'Ride the sine wave and master RMS, peak and transmission.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'Which mains supply is quoted for India?', o:['110 V, 60 Hz','230 V, 50 Hz','12 V DC'], a:1, why:'Indian mains is 230 V RMS at 50 Hz.' },
+          { t:'mcq', q:'A battery supplies which kind of current?', o:['AC','DC','Both'], a:1, why:'Batteries provide a steady voltage in one direction.' },
+          { t:'mcq', q:'What does 50 Hz mean?', o:['50 volts','50 cycles per second','50 amps'], a:1, why:'Frequency counts complete cycles per second.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'slider', q:'Set the peak voltage of a 230 V RMS supply.', min:200, max:400, step:1, unit:' V', target:325, tol:3, why:'Peak = RMS × √2 ≈ 230 × 1.414 ≈ 325 V.' },
+          { t:'mcq', q:'Power lost in a transmission line is proportional to…', o:['I','I²','1/I'], a:1, why:'Loss = I²R, so doubling the current quadruples the loss.' },
+          { t:'order', q:'Put the grid steps in order.', items:['Step-down transformer at home','Power plant generates AC','Step-up transformer raises voltage','Low-current line carries power'], a:[1,2,3,0], why:'Generate, step up, transmit at low current, then step down near homes.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'100 kW is sent at 10 kV. What is the current?', o:['10 A','100 A','1 A'], a:0, why:'I = P ÷ V = 100 000 ÷ 10 000 = 10 A.' },
+          { t:'mcq', q:'What is the peak of a 230 V RMS sine wave?', o:['230 V','325 V','163 V'], a:1, why:'Peak = 230 × √2 ≈ 325 V.' },
+          { t:'slider', q:'Set the frequency used in the US grid.', min:40, max:70, step:1, unit:' Hz', target:60, tol:0, why:'The US uses 60 Hz; India and Europe use 50 Hz.' }
+        ]}
+      ]},
+
+    { id:'diode', emoji:'🟢', title:'Forward Bias Run', art:'How Diodes Work', blurb:'Find the knee, pick the right diode and build a rectifier.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'Roughly what forward voltage does a silicon diode need before conducting well?', o:['0.1 V','0.7 V','5 V'], a:1, why:'The knee for silicon is about 0.6 to 0.7 V.' },
+          { t:'mcq', q:'In which direction does a diode conduct?', o:['Forward','Reverse','Both'], a:0, why:'Forward bias narrows the depletion region and lets current flow.' },
+          { t:'mcq', q:'Why put a resistor in series with a diode?', o:['To limit current','To store charge','To make it faster'], a:0, why:'Above the knee, current rises steeply, so a resistor is needed to limit it.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'slider', q:'Set the forward voltage at the silicon knee.', min:0, max:1, step:0.05, unit:' V', target:0.7, tol:0.05, why:'The silicon knee is near 0.7 V.' },
+          { t:'order', q:'Order the steps of a DC power supply.', items:['Capacitor smooths the output','Transformer lowers the voltage','Regulator holds the voltage','Diodes flip the negative half'], a:[1,3,0,2], why:'Transform, rectify, smooth, then regulate.' },
+          { t:'mcq', q:'A typical red LED has a forward drop of about…', o:['0.2 V','2 V','10 V'], a:1, why:'LEDs drop roughly 1.8 to 3.3 V depending on colour.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'Which bias makes the depletion region wider?', o:['Forward','Reverse'], a:1, why:'Reverse bias pulls carriers away from the junction, widening the region.' },
+          { t:'mcq', q:'A Schottky diode drops about…', o:['0.25 V','0.7 V','2 V'], a:0, why:'Metal-semiconductor junctions have a lower drop, which suits power supplies.' },
+          { t:'slider', q:'Set the LED forward drop to about 2.2 V.', min:1, max:3.5, step:0.1, unit:' V', target:2.2, tol:0.15, why:'Typical LED drops span roughly 1.8 to 3.3 V.' }
+        ]}
+      ]},
+
+    { id:'transistor', emoji:'🔀', title:'Switch Master', art:'How Does a Transistor Work?', blurb:'Control big currents with small ones and switch between regions.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'What controls a bipolar transistor?', o:['Voltage on a gate','Current into the base','Light'], a:1, why:'A BJT is current-controlled: a small base current controls a large collector current.' },
+          { t:'mcq', q:'Cutoff means the transistor is…', o:['A closed switch','An open switch','An amplifier'], a:1, why:'In cutoff almost no current flows, so it behaves like an open switch.' },
+          { t:'mcq', q:'Saturation means the transistor is…', o:['Fully on','Fully off','Halfway'], a:0, why:'In saturation collector voltage drops near zero and the transistor acts as a closed switch.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'mcq', q:'β = 100 and Ib = 10 µA. What is Ic?', o:['1 mA','10 mA','100 µA'], a:0, why:'Ic = β × Ib = 100 × 10 µA = 1 mA.' },
+          { t:'slider', q:'With Rb = 10 kΩ and a 0.7 V threshold, set Vb to get Ib ≈ 10 µA.', min:0.5, max:1.2, step:0.01, unit:' V', target:0.8, tol:0.02, why:'Ib = (Vb − 0.7) ÷ 10 kΩ = 0.1 V ÷ 10 kΩ = 10 µA.' },
+          { t:'order', q:'Order the regions from lowest base voltage to highest.', items:['Saturation','Cutoff','Active'], a:[1,2,0], why:'Cutoff first, then active as Vb rises, then saturation when current is very high.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'β = 200 and Ib = 30 µA. What is Ic?', o:['6 mA','30 mA','600 µA'], a:0, why:'Ic = 200 × 30 µA = 6 mA.' },
+          { t:'slider', q:'Set β so the transistor saturates at Ib = 50 µA with Rc = 1 kΩ and Vcc = 9 V.', min:50, max:300, step:10, unit:'', target:200, tol:30, why:'Saturation needs Ic ≈ 8.8 mA, so β ≥ 176. Any value from 170 up works.' },
+          { t:'mcq', q:'A MOSFET is controlled by…', o:['Gate voltage','Base current','Light'], a:0, why:'MOSFETs are voltage-controlled through the insulated gate.' }
+        ]}
+      ]},
+
+    { id:'logic', emoji:'🧩', title:'Gate Builder', art:'Introduction to Logic Gates', blurb:'Evaluate truth tables and add numbers with gates.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'AND with A = 1 and B = 0 gives…', o:['0','1'], a:0, why:'AND needs all inputs to be 1.' },
+          { t:'mcq', q:'XOR with 1 and 1 gives…', o:['0','1'], a:0, why:'XOR is 1 only when inputs differ.' },
+          { t:'mcq', q:'NOT applied to 0 gives…', o:['0','1'], a:1, why:'NOT inverts its input.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'mcq', q:'NAND with 1 and 1 gives…', o:['0','1'], a:0, why:'NAND is the inverse of AND.' },
+          { t:'mcq', q:'Half adder sum and carry for 1 + 1?', o:['Sum 0, carry 1','Sum 2, carry 0','Sum 1, carry 1'], a:0, why:'Sum = A XOR B = 0, carry = A AND B = 1, giving binary 10.' },
+          { t:'mcq', q:'Which single gate type can build any logic circuit?', o:['NAND','XOR','OR'], a:0, why:'NAND is universal.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'Full adder with A = 1, B = 1, Cin = 1. What are sum and carry?', o:['Sum 1, carry 1','Sum 0, carry 0','Sum 1, carry 0'], a:0, why:'1 + 1 + 1 = 11 in binary: sum 1, carry 1.' },
+          { t:'mcq', q:'NOR with 0 and 0 gives…', o:['1','0'], a:0, why:'NOR is 1 only when all inputs are 0.' },
+          { t:'slider', q:'Set the decimal value of the 4-bit binary 1011.', min:0, max:15, step:1, unit:'', target:11, tol:0, why:'1011 = 8 + 2 + 1 = 11.' }
+        ]}
+      ]},
+
+    { id:'ohm', emoji:'🔌', title:'Current Hunter', art:'Ohm’s Law Explained', blurb:'Hunt down the current with V = I × R.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'12 V across 100 Ω. What is the current?', o:['0.12 A','12 A','1.2 A'], a:0, why:'I = 12 ÷ 100 = 0.12 A.' },
+          { t:'mcq', q:'If R doubles and V stays the same, the current…', o:['Doubles','Halves','Stays the same'], a:1, why:'I = V ÷ R, so doubling R halves I.' },
+          { t:'mcq', q:'Which form of Ohm’s law is correct?', o:['V = I × R','V = I ÷ R','V = R ÷ I'], a:0, why:'Voltage equals current times resistance.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'slider', q:'Set R so that 9 V gives 20 mA.', min:100, max:1000, step:10, unit:' Ω', target:450, tol:20, why:'R = 9 ÷ 0.02 = 450 Ω.' },
+          { t:'mcq', q:'Power in a resistor with 9 V and 0.1 A is…', o:['0.9 W','90 W','0.09 W'], a:0, why:'P = V × I = 9 × 0.1 = 0.9 W.' },
+          { t:'order', q:'Order these currents from smallest to largest (same 12 V supply).', items:['12 V across 1 kΩ','12 V across 100 Ω','12 V across 10 Ω'], a:[0,1,2], why:'Lower resistance gives higher current.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'24 V across 470 Ω. What is the current?', o:['51 mA','11 mA','5.1 mA'], a:0, why:'24 ÷ 470 ≈ 0.051 A.' },
+          { t:'slider', q:'Set the voltage that gives 1 mA through 2.2 kΩ.', min:1, max:10, step:0.1, unit:' V', target:2.2, tol:0.05, why:'V = I × R = 0.001 × 2200 = 2.2 V.' },
+          { t:'mcq', q:'A 2 V LED at 20 mA on a 9 V supply needs a resistor of about…', o:['350 Ω','35 Ω','3500 Ω'], a:0, why:'(9 − 2) ÷ 0.02 = 350 Ω.' }
+        ]}
+      ]},
+
+    { id:'resistor', emoji:'🎨', title:'Color Quest', art:'Resistors and Color Codes', blurb:'Read the bands, pick standard values and split voltages.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'Brown, black, red, gold reads as…', o:['1 kΩ','100 Ω','10 kΩ'], a:0, why:'10 × 100 = 1000 Ω = 1 kΩ with ±5% tolerance.' },
+          { t:'mcq', q:'The gold band means…', o:['±5% tolerance','±20% tolerance','The multiplier'], a:0, why:'Gold is ±5% tolerance in the fourth band.' },
+          { t:'mcq', q:'Which digit is black?', o:['0','1','9'], a:0, why:'Black = 0, brown = 1, ..., white = 9.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'mcq', q:'Which E12 value is nearest to 2.5 kΩ?', o:['2.2 kΩ','2.7 kΩ','3.3 kΩ'], a:1, why:'2.5 is closer to 2.7 than to 2.2 on a ratio basis.' },
+          { t:'order', q:'Order these resistors from smallest to largest.', items:['4.7 kΩ','330 Ω','1 MΩ'], a:[1,0,2], why:'330 Ω < 4.7 kΩ < 1 MΩ.' },
+          { t:'slider', q:'Bands 1 = 1, 2 = 0 and multiplier ×10² give what value? Set it with the slider.', min:100, max:2000, step:100, unit:' Ω', target:1000, tol:0, why:'10 × 100 = 1000 Ω.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'9 V across a divider of 10 kΩ and 10 kΩ. What is Vout?', o:['4.5 V','9 V','2 V'], a:0, why:'Vout = 9 × 10k ÷ 20k = 4.5 V.' },
+          { t:'slider', q:'With Vin = 9 V and R1 = 20 kΩ, set R2 (kΩ) so that Vout = 3 V.', min:1, max:50, step:0.5, unit:' kΩ', target:10, tol:0.5, why:'3 = 9 × R2 ÷ (20 + R2) gives R2 = 10 kΩ.' },
+          { t:'mcq', q:'A resistor is most likely to fail when…', o:['Power is too high','Voltage is too low','It gets light'], a:0, why:'Excess power becomes heat and can burn the resistor out.' }
+        ]}
+      ]},
+
+    { id:'capacitor', emoji:'🔋', title:'Charge Racer', art:'Capacitors: Storing Charge', blurb:'Race the RC curve and time how fast charge builds up.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'What is the unit of capacitance?', o:['Farad','Ohm','Henry'], a:0, why:'Capacitance is measured in farads.' },
+          { t:'mcq', q:'The time constant is…', o:['RC','R ÷ C','C ÷ R'], a:0, why:'τ = R × C.' },
+          { t:'mcq', q:'After 5τ the capacitor is about…', o:['63% charged','99% charged','50% charged'], a:1, why:'After five time constants it is over 99% charged.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'mcq', q:'R = 10 kΩ and C = 100 µF. What is τ?', o:['1 s','10 s','0.1 s'], a:0, why:'τ = 10 000 × 0.0001 = 1 s.' },
+          { t:'slider', q:'With R = 10 kΩ, set C (µF) so that τ = 2 s.', min:10, max:300, step:10, unit:' µF', target:200, tol:10, why:'C = τ ÷ R = 2 ÷ 10 000 = 200 µF.' },
+          { t:'mcq', q:'Energy stored with C = 1 F and V = 2 V?', o:['2 J','4 J','1 J'], a:0, why:'E = ½ × 1 × 2² = 2 J.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'9 V supply, τ = 1 s. What is the voltage after 1 s?', o:['5.7 V','4.5 V','8.6 V'], a:0, why:'9 × (1 − e⁻¹) ≈ 9 × 0.632 ≈ 5.7 V.' },
+          { t:'mcq', q:'A capacitor charged to 9 V discharges for 2τ. What is its voltage?', o:['1.2 V','4.5 V','0 V'], a:0, why:'9 × e⁻² ≈ 1.2 V.' },
+          { t:'slider', q:'Set R (kΩ) so that τ = 0.5 s with C = 100 µF.', min:1, max:20, step:0.5, unit:' kΩ', target:5, tol:0.5, why:'R = τ ÷ C = 0.5 ÷ 0.0001 = 5 kΩ.' }
+        ]}
+      ]},
+
+    { id:'ic555', emoji:'💡', title:'Blink Master', art:'The 555 Timer Explained', blurb:'Tune the 555 oscillator and pulse timer.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'The 555 timer is best known as a…', o:['Timer or oscillator','Power amplifier','Voltage regulator'], a:0, why:'It is famous for timing and square-wave generation.' },
+          { t:'mcq', q:'In astable mode the duty cycle is always…', o:['Above 50%','Exactly 50%','Below 10%'], a:0, why:'The charge path includes R1 but the discharge path does not.' },
+          { t:'mcq', q:'The astable frequency formula is…', o:['1.44 ÷ ((R1 + 2R2)·C)','1 ÷ (2π·R·C)','R1·C'], a:0, why:'That is the standard astable formula.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'mcq', q:'R1 = 10 kΩ, R2 = 10 kΩ, C = 100 nF. What is f?', o:['480 Hz','48 Hz','4.8 kHz'], a:0, why:'1.44 ÷ (30 kΩ × 100 nF) = 480 Hz.' },
+          { t:'slider', q:'With R1 = 10 kΩ and C = 100 nF, set R2 (kΩ) to get 480 Hz.', min:1, max:50, step:0.5, unit:' kΩ', target:10, tol:0.5, why:'10 k + 2R2 = 30 k, so R2 = 10 kΩ.' },
+          { t:'order', q:'Order the steps of a monostable pulse.', items:['Output goes low after t = 1.1RC','Trigger pulse arrives','Output goes high','Capacitor charges'], a:[1,2,3,0], why:'Trigger, output high, capacitor charges, then output falls after 1.1RC.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'Monostable with R = 100 kΩ and C = 10 µF. What is the pulse width?', o:['1.1 s','11 s','0.11 s'], a:0, why:'t = 1.1 × 100 000 × 10 µF = 1.1 s.' },
+          { t:'mcq', q:'Which formula gives the high time in astable mode?', o:['0.693 × (R1 + R2) × C','1.44 ÷ C','R1 × C'], a:0, why:'High time = 0.693 × (R1 + R2) × C.' },
+          { t:'slider', q:'With R1 = R2 = 10 kΩ, set C (nF) for a 1 kHz output.', min:10, max:200, step:1, unit:' nF', target:48, tol:4, why:'C = 1.44 ÷ (30 kΩ × 1000 Hz) ≈ 48 nF.' }
+        ]}
+      ]},
+
+    { id:'cmos', emoji:'🧠', title:'Inverter Challenge', art:'How a CMOS Inverter Works', blurb:'Switch the inverter, find the threshold and estimate power.',
+      levels:[
+        { name:'Easy', qs:[
+          { t:'mcq', q:'Input is low. Which transistor is on?', o:['PMOS','NMOS'], a:0, why:'PMOS turns on for low input and pulls the output high.' },
+          { t:'mcq', q:'Inverter output when the input is 1?', o:['0','1'], a:0, why:'An inverter outputs the NOT of its input.' },
+          { t:'mcq', q:'Static power in CMOS is…', o:['Very low','Very high'], a:0, why:'One transistor is always off, so little steady current flows.' }
+        ]},
+        { name:'Medium', qs:[
+          { t:'slider', q:'With VDD = 3.3 V, set the switching threshold VIN.', min:0, max:3.3, step:0.05, unit:' V', target:1.65, tol:0.05, why:'The threshold is VDD ÷ 2 = 1.65 V.' },
+          { t:'order', q:'Order the chip fabrication steps.', items:['Metal wiring','Grow oxide','Photolithography pattern','Ion doping'], a:[1,2,3,0], why:'Oxide, pattern, dope, then wire the transistors together.' },
+          { t:'mcq', q:'Dynamic power depends on VDD as…', o:['Linear','Squared','Inverse'], a:1, why:'P = C × VDD² × f.' }
+        ]},
+        { name:'Hard', timer:15, qs:[
+          { t:'mcq', q:'C = 10 pF, VDD = 3.3 V, f = 100 MHz. Estimate dynamic power.', o:['10.9 mW','1.09 W','109 µW'], a:0, why:'P = 10e-12 × 3.3² × 1e8 ≈ 0.0109 W.' },
+          { t:'mcq', q:'Why does CMOS draw almost no static current?', o:['One transistor is always off','Both are always on','It has no transistors'], a:0, why:'The complementary pair means one device blocks the path.' },
+          { t:'slider', q:'Set VDD (V) so that the threshold is 1.0 V.', min:1, max:5, step:0.1, unit:' V', target:2, tol:0.1, why:'Threshold = VDD ÷ 2, so VDD = 2 V.' }
+        ]}
+      ]}
+  ];
+
+  // ======================= STATE =======================
+  var PROG = {};
+  GAMES.forEach(function (g) { PROG[g.id] = g.levels.map(function () { return { stars: 0, passed: false, score: 0 }; }); });
+  var G = null, LI = 0, QI = 0, RES = { correct: 0, score: 0 }, combo = 0, busy = false;
+  var timerId = null, timeLeft = 0, seq = [];
+
+  function $(id) { return document.getElementById(id); }
+  function showScreen(id) {
+    ['hub', 'levels', 'play', 'result'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+    window.scrollTo(0, 0);
+  }
+  function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function stars(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
+
+  // ======================= HUB =======================
+  function renderHub() {
+    var grid = $('hubGrid'); grid.innerHTML = '';
+    GAMES.forEach(function (g, gi) {
+      var best = Math.max.apply(null, PROG[g.id].map(function (p) { return p.stars; }));
+      var b = document.createElement('button'); b.className = 'gcard';
+      b.innerHTML = '<div class="emo"></div><h3></h3><div class="art"></div><div class="best"></div>';
+      b.querySelector('.emo').textContent = g.emoji;
+      b.querySelector('h3').textContent = g.title;
+      b.querySelector('.art').textContent = 'Article: ' + g.art;
+      b.querySelector('.best').textContent = best ? 'Best: ' + stars(best) : 'Not played yet';
+      b.addEventListener('click', function () { showLevels(gi); });
+      grid.appendChild(b);
+    });
+  }
+
+  // ======================= LEVELS =======================
+  function showLevels(gi) {
+    G = GAMES[gi];
+    $('lvlArt').textContent = 'Article: ' + G.art;
+    $('lvlTitle').textContent = G.emoji + ' ' + G.title;
+    $('lvlBlurb').textContent = G.blurb;
+    var box = $('levelCards'); box.innerHTML = '';
+    G.levels.forEach(function (lv, i) {
+      var p = PROG[G.id][i];
+      var unlocked = i === 0 || PROG[G.id][i - 1].passed;
+      var d = document.createElement('div');
+      d.className = 'lvl ' + lv.name.toLowerCase() + (unlocked ? '' : ' locked');
+      d.innerHTML = '<span class="tag"></span><h4></h4><div class="stars"></div><div class="note mono" style="font-size:12px;color:#b9cacb"></div>';
+      d.querySelector('.tag').textContent = lv.name + (lv.timer ? ' · timed' : '');
+      d.querySelector('h4').textContent = lv.name + ' level';
+      d.querySelector('.stars').textContent = stars(p.stars);
+      d.querySelector('.note').textContent = unlocked ? (p.passed ? 'Best score: ' + p.score : '3 questions') : 'Pass the previous level to unlock';
+      var btn = document.createElement('button'); btn.className = 'btn';
+      btn.textContent = !unlocked ? 'Locked' : (p.passed ? 'Play again' : 'Play');
+      btn.disabled = !unlocked;
+      btn.addEventListener('click', function () { startLevel(i); });
+      d.appendChild(btn);
+      box.appendChild(d);
+    });
+    showScreen('levels');
+  }
+
+  // ======================= PLAY =======================
+  function startLevel(i) {
+    LI = i; QI = 0; RES = { correct: 0, score: 0 }; combo = 0;
+    $('pLevel').textContent = G.levels[i].name + (G.levels[i].timer ? ' · timed' : '');
+    showScreen('play');
+    renderQ();
+  }
+
+  function clearTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+  function renderQ() {
+    var lv = G.levels[LI], qs = lv.qs;
+    if (QI >= qs.length) return finishLevel();
+    var q = qs[QI];
+    busy = false; seq = [];
+    $('pQ').textContent = (QI + 1) + '/' + qs.length;
+    $('pScore').textContent = RES.score;
+    $('pCombo').textContent = 'x' + combo;
+    $('pBar').style.width = (QI / qs.length * 100) + '%';
+    $('qNum').textContent = 'QUESTION ' + (QI + 1) + ' · ' + q.t.toUpperCase();
+    $('qText').textContent = q.q;
+    $('feedback').className = 'feedback';
+    $('feedback').innerHTML = '';
+    var body = $('qBody'); body.innerHTML = '';
+    var acts = $('qActions'); acts.innerHTML = '';
+
+    if (q.t === 'mcq') {
+      var grid = document.createElement('div'); grid.className = 'opts';
+      q.o.forEach(function (text, idx) {
+        var b = document.createElement('button'); b.className = 'opt'; b.textContent = text;
+        b.addEventListener('click', function () { if (busy) return; judge(idx === q.a, b, q); });
+        grid.appendChild(b);
+      });
+      body.appendChild(grid);
+    } else if (q.t === 'slider') {
+      var val = document.createElement('div'); val.className = 'sl-val';
+      var r = document.createElement('input'); r.type = 'range'; r.min = q.min; r.max = q.max; r.step = q.step;
+      r.value = Math.round((q.min + q.max) / 2 / q.step) * q.step;
+      var fmtV = function () { return (+r.value).toFixed(q.step < 1 ? 2 : 0) + q.unit; };
+      val.textContent = fmtV();
+      r.addEventListener('input', function () { val.textContent = fmtV(); });
+      body.appendChild(val); body.appendChild(r);
+      var check = document.createElement('button'); check.className = 'btn'; check.textContent = 'Check answer';
+      check.addEventListener('click', function () {
+        if (busy) return;
+        judge(Math.abs(+r.value - q.target) <= q.tol + 1e-9, check, q, fmtV());
+      });
+      acts.appendChild(check);
+    } else if (q.t === 'order') {
+      var pool = document.createElement('div'); pool.className = 'opts';
+      var seqBox = document.createElement('div'); seqBox.className = 'seq';
+      var chosenBtns = {};
+      q.items.forEach(function (text, idx) {
+        var b = document.createElement('button'); b.className = 'opt'; b.textContent = text;
+        b.addEventListener('click', function () {
+          if (busy || b.disabled) return;
+          seq.push(idx); b.disabled = true; b.style.opacity = '.35';
+          renderSeq(seqBox, q); checkBtn.disabled = seq.length !== q.items.length;
+        });
+        chosenBtns[idx] = b; pool.appendChild(b);
+      });
+      body.appendChild(pool); body.appendChild(seqBox);
+      var reset = document.createElement('button'); reset.className = 'btn ghost'; reset.textContent = 'Reset order';
+      reset.addEventListener('click', function () {
+        if (busy) return;
+        seq = []; Object.keys(chosenBtns).forEach(function (k) { chosenBtns[k].disabled = false; chosenBtns[k].style.opacity = '1'; });
+        renderSeq(seqBox, q); checkBtn.disabled = true;
+      });
+      var checkBtn = document.createElement('button'); checkBtn.className = 'btn'; checkBtn.textContent = 'Check order'; checkBtn.disabled = true;
+      checkBtn.addEventListener('click', function () {
+        if (busy) return;
+        var ok = seq.length === q.a.length && seq.every(function (v, i) { return v === q.a[i]; });
+        judge(ok, checkBtn, q, seq.map(function (k) { return q.items[k]; }).join(' → '));
+      });
+      acts.appendChild(reset); acts.appendChild(checkBtn);
+      renderSeq(seqBox, q);
+    }
+
+    // timer for timed levels
+    if (lv.timer) {
+      clearTimer();
+      timeLeft = lv.timer;
+      $('pTimer').classList.add('on');
+      $('pTimerBar').style.width = '100%';
+      timerId = setInterval(function () {
+        timeLeft -= 0.1;
+        $('pTimerBar').style.width = Math.max(0, timeLeft / lv.timer * 100) + '%';
+        if (timeLeft <= 0) { clearTimer(); if (!busy) judge(false, null, q, 'Time is up!'); }
+      }, 100);
+    } else {
+      clearTimer(); $('pTimer').classList.remove('on');
+    }
+  }
+
+  function renderSeq(box, q) {
+    box.innerHTML = '';
+    if (!seq.length) { box.textContent = 'Tap the items in the order you think is correct.'; box.style.color = '#b9cacb'; return; }
+    box.style.color = '';
+    seq.forEach(function (idx, n) {
+      var c = document.createElement('span'); c.className = 'chip'; c.textContent = (n + 1) + '. ' + q.items[idx];
+      box.appendChild(c);
+    });
+  }
+
+  function judge(ok, btn, q, extra) {
+    if (busy) return;
+    busy = true; clearTimer();
+    var lv = G.levels[LI];
+    // lock controls
+    document.querySelectorAll('#qBody .opt').forEach(function (b) { b.disabled = true; });
+    document.querySelectorAll('#qActions button').forEach(function (b) { b.disabled = true; });
+    var inp = document.querySelector('#qBody input[type=range]'); if (inp) inp.disabled = true;
+    // highlight correct mcq answer
+    if (q.t === 'mcq') {
+      var opts = document.querySelectorAll('#qBody .opt');
+      opts.forEach(function (b, idx) { if (idx === q.a) b.classList.add('right'); });
+      if (btn && !ok) btn.classList.add('wrong');
+    }
+
+    var fb = $('feedback');
+    var card = $('qcard');
+    if (ok) {
+      combo++;
+      var pts = 10 + Math.min(combo, 5) * 2;
+      RES.correct++; RES.score += pts;
+      $('pScore').textContent = RES.score;
+      restart($('pScore'), 'bump'); $('pCombo').textContent = 'x' + combo;
+      floatText('+' + pts, '#00f0ff');
+      burst('good');
+      restart(card, 'flash-good');
+      fb.className = 'feedback on ok';
+      fb.innerHTML = '<b>Correct! 🎉</b><br>' + q.why + (combo > 1 ? '<br><span style="color:#ffd27a">Combo x' + combo + '!</span>' : '');
+    } else {
+      combo = 0; $('pCombo').textContent = 'x0';
+      burst('bad'); shake(card); restart(card, 'flash-bad');
+      var answer = q.t === 'mcq' ? q.o[q.a] : q.t === 'slider' ? (q.target + q.unit) : q.a.map(function (k) { return q.items[k]; }).join(' → ');
+      fb.className = 'feedback on bad';
+      fb.innerHTML = '<b>' + (extra === 'Time is up!' ? 'Time is up!' : 'Not quite.') + '</b><br>Correct answer: <b>' + answer + '</b><br>' + q.why;
+    }
+    restart(fb, 'on');
+
+    var next = document.createElement('button'); next.className = 'btn';
+    next.textContent = QI + 1 >= lv.qs.length ? 'See results →' : 'Next question →';
+    next.addEventListener('click', function () { QI++; renderQ(); });
+    $('qActions').innerHTML = ''; $('qActions').appendChild(next);
+    if (ok) setTimeout(function () { }, 0);
+  }
+
+  function finishLevel() {
+    clearTimer(); $('pTimer').classList.remove('on');
+    var lv = G.levels[LI], total = lv.qs.length, c = RES.correct;
+    var n = c === total ? 3 : c >= 2 ? 2 : c >= 1 ? 1 : 0;
+    var p = PROG[G.id][LI];
+    p.stars = Math.max(p.stars, n); p.score = Math.max(p.score, RES.score); p.passed = p.passed || c >= 2;
+    var msg = n === 3 ? 'Perfect run! You mastered this level.' : n === 2 ? 'Level passed. Next level unlocked.' : n === 1 ? 'Close. Review the article and try again.' : 'Not this time. Read the article and try again.';
+    var nextAvail = LI + 1 < G.levels.length && PROG[G.id][LI + 1] && (p.passed);
+    var box = $('resultBox');
+    box.innerHTML = '<div class="big">' + (n === 3 ? '🏆' : n === 2 ? '🎉' : n === 1 ? '🙂' : '💥') + '</div>' +
+      '<div class="stars"></div><h2 class="display"></h2><p></p>' +
+      '<p class="mono" style="color:#dbfcff">Correct: ' + c + ' / ' + total + ' · Score: ' + RES.score + '</p>' +
+      '<div class="row"></div>';
+    box.querySelector('.stars').textContent = stars(n);
+    box.querySelector('h2').textContent = lv.name + ' level complete';
+    box.querySelector('p').textContent = msg;
+    var row = box.querySelector('.row');
+    var replay = document.createElement('button'); replay.className = 'btn ghost'; replay.textContent = 'Replay level';
+    replay.addEventListener('click', function () { startLevel(LI); });
+    var back = document.createElement('button'); back.className = 'btn ghost'; back.textContent = 'All levels';
+    back.addEventListener('click', function () { showLevels(GAMES.indexOf(G)); });
+    row.appendChild(replay); row.appendChild(back);
+    if (nextAvail) {
+      var go = document.createElement('button'); go.className = 'btn'; go.textContent = 'Next level →';
+      go.addEventListener('click', function () { startLevel(LI + 1); });
+      row.appendChild(go);
+    }
+    showScreen('result');
+    if (n === 3) burst('good');
+  }
+
+  // ======================= FX =======================
+  var canvas = $('fx'), ctx = canvas.getContext('2d'), parts = [], last = performance.now();
+  function resize() { canvas.width = innerWidth * (devicePixelRatio || 1); canvas.height = innerHeight * (devicePixelRatio || 1); ctx.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0); }
+  function burst(kind) {
+    var cols = kind === 'good' ? ['#00f0ff', '#d0bcff', '#ffe9a8', '#ffffff'] : ['#ffb4ab', '#ff6b6b', '#ffd27a'];
+    var n = kind === 'good' ? 110 : 50, x = innerWidth / 2, y = innerHeight * 0.4;
+    for (var i = 0; i < n; i++) {
+      var ang = kind === 'good' ? Math.random() * Math.PI * 2 : Math.random() * Math.PI * 2, sp = kind === 'good' ? 4 + Math.random() * 8 : 2 + Math.random() * 5;
+      parts.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - (kind === 'good' ? 6 : 1), g: kind === 'good' ? 0.2 : 0.16, life: 1, c: cols[i % cols.length], s: 3 + Math.random() * 4, rect: kind === 'good', spin: Math.random() * 6 });
+    }
+  }
+  function floatText(text, color) {
+    var d = document.createElement('div'); d.className = 'float'; d.textContent = text; d.style.color = color;
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1400);
+  }
+  function shake(el) { restart(el, 'shake'); }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var w = innerWidth, h = innerHeight;
+    ctx.clearRect(0, 0, w, h);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var q = parts[i];
+      q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life -= dt * 0.8;
+      if (q.life <= 0 || q.y > h + 20) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.c;
+      if (q.rect) { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.spin + now / 300); ctx.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * 0.6); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 7); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  // ======================= NAV =======================
+  document.querySelectorAll('[data-back]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-back');
+      clearTimer();
+      if (t === 'hub') { renderHub(); showScreen('hub'); }
+      else if (t === 'levels') { showLevels(GAMES.indexOf(G)); }
+    });
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  renderHub();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

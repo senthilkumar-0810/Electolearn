@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article · ElectroLearn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0e1321; --surface:rgba(22,27,42,.72); --border:rgba(59,73,75,.3); --cyan:#00f0ff; --purple:#d0bcff; --text:#dbfcff; --muted:#b9cacb; --on-cyan:#00363a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:16px; line-height:28px; }
+  a { color:inherit; text-decoration:none; }
+  .display { font-family:'Poppins',sans-serif; }
+  .mono { font-family:'JetBrains Mono',monospace; }
+  header { background:rgba(14,19,33,.75); backdrop-filter:blur(12px); position:sticky; top:0; z-index:10; box-shadow:0 4px 6px -4px rgba(0,240,255,.05); }
+  .nav { max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 32px; }
+  .brand { font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; letter-spacing:-.5px; display:flex; align-items:center; gap:8px; }
+  .brand svg { width:24px; height:24px; color:var(--cyan); }
+  .menu { display:flex; gap:32px; }
+  .menu a { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--muted); }
+  .menu a.active { color:var(--cyan); font-weight:700; }
+  .progress { height:2px; background:var(--cyan); width:0; position:fixed; top:0; left:0; z-index:20; box-shadow:0 0 8px var(--cyan); }
+  .wrap { max-width:896px; margin:0 auto; padding:64px 32px 96px; }
+  .back { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--cyan); display:inline-block; margin-bottom:32px; }
+  .meta { display:flex; gap:12px; align-items:center; margin-bottom:20px; }
+  .tag { background:rgba(0,240,255,.15); border:1px solid rgba(0,240,255,.3); color:var(--cyan); border-radius:9999px; padding:5px 11px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.55px; }
+  .tag.p { background:rgba(87,27,193,.3); border-color:rgba(208,188,255,.3); color:var(--purple); }
+  .meta span.t { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:.55px; }
+  h1 { font-family:'Poppins',sans-serif; font-weight:700; font-size:44px; line-height:52px; letter-spacing:-.8px; margin-bottom:24px; }
+  .lede { font-size:20px; line-height:30px; color:var(--muted); margin-bottom:40px; }
+  h2 { font-family:'Poppins',sans-serif; font-weight:600; font-size:26px; line-height:34px; margin:48px 0 16px; }
+  p { color:var(--muted); margin-bottom:20px; }
+  p b, p strong { color:var(--text); font-weight:600; }
+  .callout { background:var(--surface); border:1px solid rgba(0,240,255,.3); border-left:4px solid var(--cyan); border-radius:12px; padding:24px; margin:32px 0; }
+  .callout .label { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.55px; color:var(--cyan); margin-bottom:8px; text-transform:uppercase; }
+  .callout p { margin:0; color:var(--text); }
+  .cta { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; margin-top:56px; }
+  .cta h3 { font-family:'Poppins',sans-serif; font-weight:600; font-size:20px; margin-bottom:4px; }
+  .cta p { margin:0; font-size:14px; line-height:20px; }
+  .btn { display:inline-block; background:var(--cyan); color:var(--on-cyan); font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; padding:14px 24px; border-radius:12px; }
+  footer { border-top:1px solid rgba(59,73,75,.2); background:#080e1c; padding:32px; text-align:center; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>ElectroLearn
+    </a>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a class="active" href="index.html#articles">Articles</a>
+      <a href="virtual_lab.html">Virtual Lab</a>
+      <a href="games.html">Games</a>
+      <a href="index.html#about">About Us</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<article class="wrap" id="article">
+  <a class="back" href="index.html#articles">&larr; Back to articles</a>
+  <div class="meta"><span class="tag" id="level">Beginner</span><span class="t" id="readTime">6 min read</span></div>
+  <h1 class="display" id="title"></h1>
+  <p class="lede" id="lede"></p>
+  <div id="body"></div>
+
+  <div class="cta">
+    <div>
+      <h3>See it in action</h3>
+      <p>Try the concept in our browser-based Virtual Lab.</p>
+    </div>
+    <a class="btn" id="labBtn" href="virtual_lab.html">Open the lab &rarr;</a>
+  </div>
+</article>
+
+<footer>&copy; 2025 ElectroLearn. Understand Electronics. Experiment. Innovate.</footer>
+
+<script>
+  var ARTICLES = {
+    "semiconductor": {
+      "level": "Beginner",
+      "time": "8 min read",
+      "tag": "",
+      "title": "What is a Semiconductor?",
+      "lede": "Discover how a material that is neither a good conductor nor a good insulator became the foundation of every modern electronic device.",
+      "sections": [
+        {
+          "h": "Conductors, insulators, and everything between",
+          "paras": [
+            "Materials differ in how easily electrons can move through them. In a copper wire, outer electrons are almost free to drift, so current flows with very little resistance. In glass or rubber, electrons are tightly bound to their atoms, so almost no current can flow. A <b>semiconductor</b> sits between these extremes.",
+            "Silicon is the most important semiconductor. Pure silicon has an energy gap of about 1.1 electron-volts between its filled and empty energy bands. At room temperature only a tiny fraction of electrons have enough thermal energy to jump the gap, which is why pure silicon conducts poorly on its own."
+          ]
+        },
+        {
+          "h": "Why temperature matters",
+          "paras": [
+            "Heat gives electrons the energy to cross the gap. As temperature rises, more electron-hole pairs are created and conductivity increases. This is the opposite of a metal, where heating makes conduction worse because atoms vibrate more and scatter electrons.",
+            "At 300 K, pure silicon has an intrinsic carrier concentration of roughly 10<sup>10</sup> carriers per cubic centimetre. That number roughly triples for each 20 K rise in the range of practical interest, which is one reason electronics need temperature compensation."
+          ]
+        },
+        {
+          "h": "Doping: adding controlled impurities",
+          "paras": [
+            "The real power of semiconductors comes from <b>doping</b>: adding a few atoms per million of another element. Phosphorus has five outer electrons, one more than silicon. When it replaces a silicon atom in the crystal, the extra electron is only loosely held and becomes free. This is <b>N-type</b> silicon, where electrons are the majority carriers.",
+            "Boron has three outer electrons, one fewer than silicon. It leaves a missing bond called a <b>hole</b>, which behaves like a positive charge carrier that moves as neighbouring electrons fill it. This is <b>P-type</b> silicon, where holes are the majority carriers. Typical doping levels are around 10<sup>15</sup> atoms per cubic centimetre, which raises conductivity by many thousands of times."
+          ]
+        },
+        {
+          "h": "The mass-action law and minority carriers",
+          "paras": [
+            "In doped silicon, the product of electron and hole concentrations is always equal to the square of the intrinsic concentration: <b>n × p = n<sub>i</sub>²</b>. If you add many electrons, the number of holes must drop. The minority carriers are the ones you did not add, and they matter a great deal in diodes and transistors.",
+            "Worked example: in N-type silicon with n = 10<sup>15</sup> cm⁻³ at 300 K, p = (10<sup>10</sup>)² ÷ 10<sup>15</sup> = 10<sup>5</sup> cm⁻³. Electrons outnumber holes by a factor of ten billion."
+          ]
+        }
+      ],
+      "callout": "Silicon is not special because it conducts well. It is special because its conductivity can be tuned over many orders of magnitude by adding tiny amounts of impurity. Explore this in the Semiconductor Lab."
+    },
+    "acdc": {
+      "level": "Beginner",
+      "time": "7 min read",
+      "tag": "",
+      "title": "Difference Between AC and DC",
+      "lede": "Why the electricity in your wall is alternating, why your phone battery is direct, and how one can be converted into the other.",
+      "sections": [
+        {
+          "h": "Direct current: one direction, steady level",
+          "paras": [
+            "<b>Direct current (DC)</b> flows in one direction at a voltage that stays roughly constant. Batteries, solar cells, and USB chargers all supply DC. Electronic circuits such as microcontrollers and LEDs are designed to run on DC because their transistors need a stable supply to behave predictably.",
+            "A DC supply is easy to think about: 9 V stays 9 V, and a 330 Ω resistor passes 27 mA continuously. The difficulty with DC is transmission. Stepping voltage up or down needs moving parts or complex electronics, which is why DC was overtaken by AC for power grids."
+          ]
+        },
+        {
+          "h": "Alternating current: a sine wave that reverses",
+          "paras": [
+            "<b>Alternating current (AC)</b> reverses direction periodically. In most of the world the mains voltage follows a sine wave. India uses 50 Hz, meaning the wave completes 50 full cycles every second, and the United States uses 60 Hz. Each cycle the voltage rises to a positive peak, falls through zero, reaches a negative peak, and returns.",
+            "Two numbers describe an AC supply. The <b>peak</b> voltage is the highest point of the wave. The <b>RMS</b> (root-mean-square) voltage is the DC level that would deliver the same heating power. For a sine wave, V<sub>RMS</sub> = V<sub>peak</sub> ÷ √2. Indian mains is quoted as 230 V RMS, which means about 325 V peak."
+          ]
+        },
+        {
+          "h": "Why the grid uses AC",
+          "paras": [
+            "Power loss in a transmission line is I²R, where I is the current and R is the resistance of the cable. For a fixed amount of power, a higher voltage means a lower current, so losses drop dramatically. A transformer can raise AC voltage for long-distance transmission and lower it again near homes, because it works only with changing magnetic fields.",
+            "Worked example: sending 100 kW through a line with 1 Ω resistance. At 1 kV the current is 100 A and the loss is 100² × 1 = 10 kW, which is 10 percent wasted. At 10 kV the current is 10 A and the loss is only 100 W."
+          ]
+        },
+        {
+          "h": "Converting between the two",
+          "paras": [
+            "Your phone charger converts mains AC to DC in stages: a transformer reduces the voltage, a bridge rectifier of four diodes flips the negative half-cycles to positive, a capacitor smooths the result, and a regulator holds it steady. Each stage is a standard building block you will meet in the labs.",
+            "The reverse process, DC to AC, is done by an inverter, which is how solar panels feed household appliances."
+          ]
+        }
+      ],
+      "callout": "Explore the difference in the AC & DC Lab: change the frequency and voltage, then compare the sine wave with the flat DC line."
+    },
+    "diode": {
+      "level": "Intermediate",
+      "time": "8 min read",
+      "tag": "p",
+      "title": "How Diodes Work",
+      "lede": "A diode is the simplest semiconductor device, yet it does something essential: it lets current flow in one direction and blocks it in the other.",
+      "sections": [
+        {
+          "h": "The P-N junction",
+          "paras": [
+            "A <b>diode</b> is made by joining P-type and N-type silicon in a single crystal. At the boundary, electrons from the N side diffuse into the P side and fill holes, and holes diffuse the other way. This leaves a thin region with no free carriers, called the <b>depletion region</b>, and a built-in electric field across it of roughly 0.7 V for silicon.",
+            "The depletion region is what makes the diode work. It acts as a barrier that the carriers must overcome."
+          ]
+        },
+        {
+          "h": "Forward and reverse bias",
+          "paras": [
+            "<b>Forward bias</b> connects the P side to positive and the N side to negative. The applied voltage opposes the built-in field, the depletion region narrows, and carriers flood across. Current rises steeply once the voltage passes the knee, about 0.6 to 0.7 V for silicon. Above the knee, a small increase in voltage causes a large increase in current, which is why a diode must always have a series resistor to limit current.",
+            "<b>Reverse bias</b> connects positive to the N side. The depletion region widens, and only a tiny leakage current flows, typically nanoamps. This is the blocking state. If the reverse voltage becomes large enough, the diode breaks down and conducts heavily, which is destructive for ordinary diodes but deliberate in Zener diodes used for voltage regulation."
+          ]
+        },
+        {
+          "h": "The Shockley equation",
+          "paras": [
+            "The current through an ideal diode is I = I<sub>s</sub>(e<sup>V/(nV<sub>T</sub>)</sup> − 1), where I<sub>s</sub> is the saturation current, n is the ideality factor (about 1 to 2), and V<sub>T</sub> ≈ 26 mV at room temperature. This exponential explains the knee: every 60 mV increase in forward voltage raises the current about tenfold.",
+            "Worked example: with I<sub>s</sub> = 10<sup>−9</sup> A and n = 1.9, at 0.6 V the current is about 0.2 mA, and at 0.8 V it is about 12 mA. A 0.2 V change moves the current by a factor of sixty."
+          ]
+        },
+        {
+          "h": "Different diodes for different jobs",
+          "paras": [
+            "Silicon diodes drop about 0.7 V. Schottky diodes use a metal-semiconductor junction and drop only 0.2 to 0.3 V, which makes them efficient in power supplies. LEDs use wider-gap compounds such as gallium nitride and drop 1.8 to 3.3 V depending on colour, and emit light as electrons recombine with holes.",
+            "The most common practical use is rectification. A bridge of four diodes converts AC into pulsating DC, and a capacitor then smooths it."
+          ]
+        }
+      ],
+      "callout": "Trace the real I-V curve, including the knee and the reverse region, in the Diode Lab."
+    },
+    "transistor": {
+      "level": "Intermediate",
+      "time": "10 min read",
+      "tag": "p",
+      "title": "How Does a Transistor Work?",
+      "lede": "The transistor is the component that makes amplifiers and processors possible. Its core idea is simple: a small signal controls a large current.",
+      "sections": [
+        {
+          "h": "A small signal controls a large one",
+          "paras": [
+            "A <b>transistor</b> has three terminals. A small input, the control, regulates a much larger current flowing between the other two. That single idea gives you amplification in analog circuits, where a weak signal is made strong, and switching in digital circuits, where a transistor is either fully on or fully off.",
+            "There are two main families. The bipolar junction transistor (BJT) is current-controlled. The metal-oxide-semiconductor field-effect transistor (MOSFET) is voltage-controlled. Modern processors use almost exclusively MOSFETs."
+          ]
+        },
+        {
+          "h": "Inside an NPN BJT",
+          "paras": [
+            "An NPN transistor is three layers: a heavily doped N emitter, a very thin lightly doped P base, and an N collector. The base-emitter junction is forward biased, which injects electrons into the base. Because the base is thin, most of those electrons diffuse through it into the collector instead of recombining. Only a small base current is needed to set up the flow.",
+            "The relationship is I<sub>C</sub> = β × I<sub>B</sub>, where β (the current gain) is typically 100 to 300 for small signal transistors."
+          ]
+        },
+        {
+          "h": "The three operating regions",
+          "paras": [
+            "<b>Cutoff</b>: the base-emitter voltage is below about 0.7 V, so almost no base current flows and the transistor acts as an open switch. <b>Active</b>: the base-emitter junction is forward biased and the collector-base junction is reverse biased, so I<sub>C</sub> = β × I<sub>B</sub> and the transistor amplifies. <b>Saturation</b>: the collector current is so large that the collector voltage falls to about 0.2 V, and the transistor acts as a closed switch.",
+            "Worked example: with R<sub>b</sub> = 10 kΩ, R<sub>c</sub> = 1 kΩ, V<sub>CC</sub> = 9 V and β = 100, a base voltage of 0.8 V gives I<sub>B</sub> = 10 µA, I<sub>C</sub> = 1 mA, and V<sub>CE</sub> = 8 V. Raising the base voltage far enough pushes the transistor into saturation."
+          ]
+        },
+        {
+          "h": "MOSFETs and digital logic",
+          "paras": [
+            "A MOSFET has a gate insulated from the channel by an oxide layer. Applying voltage to the gate creates a conducting channel between source and drain. Because the gate draws almost no steady current, billions of MOSFETs can be packed onto a chip. The CMOS inverter in the later article is built from one PMOS and one NMOS MOSFET.",
+            "Digital logic uses transistors as switches. Many transistors combined form the AND, OR and NOT gates that the logic gates article describes."
+          ]
+        }
+      ],
+      "callout": "Use the Transistor Lab to watch the cutoff, active, and saturation regions appear as you raise the base voltage."
+    },
+    "logic": {
+      "level": "Beginner",
+      "time": "9 min read",
+      "tag": "",
+      "title": "Introduction to Logic Gates",
+      "lede": "Every computer, phone and calculator reduces its decisions to a few simple rules applied to ones and zeros. Logic gates are the physical form of those rules.",
+      "sections": [
+        {
+          "h": "Binary signals and the idea of a gate",
+          "paras": [
+            "Digital circuits use two voltage levels: a high level for 1 and a low level for 0. A <b>logic gate</b> takes one or two such inputs and produces one output according to a fixed rule. Because the rule is fixed and the levels are robust, a chain of gates can perform arbitrarily complex decisions without drifting into ambiguity.",
+            "The rule for each gate is written as a <b>truth table</b> that lists every combination of inputs and the matching output."
+          ]
+        },
+        {
+          "h": "The basic gates",
+          "paras": [
+            "<b>AND</b> outputs 1 only when all inputs are 1: a light switched by two switches in series. <b>OR</b> outputs 1 when any input is 1: two switches in parallel. <b>NOT</b> inverts its single input. <b>NAND</b> is an AND followed by a NOT, and <b>NOR</b> is an OR followed by a NOT. <b>XOR</b> outputs 1 when its inputs differ, which makes it the core of addition.",
+            "NAND and NOR are called <b>universal</b> gates. Any logic function can be built from NAND gates alone, which is why chip manufacturers rely heavily on them."
+          ]
+        },
+        {
+          "h": "From gates to arithmetic",
+          "paras": [
+            "A <b>half adder</b> adds two bits. Its sum is S = A XOR B and its carry is C = A AND B. Chain a second half adder with an OR gate and you get a <b>full adder</b>, which also accepts a carry-in. Eight full adders chained together add two 8-bit numbers.",
+            "Worked example: 1 + 1 gives sum 0 and carry 1, which is binary 10, or decimal 2. The circuit has no idea it is doing arithmetic; it only applies the truth tables."
+          ]
+        },
+        {
+          "h": "Why this matters for processors",
+          "paras": [
+            "A CPU's arithmetic logic unit is an enormous array of these adders, along with shifters and comparators. Memory cells are built from gates that hold a value through feedback. Modern chips contain billions of transistors arranged into exactly these simple patterns.",
+            "Understanding a few truth tables gives you the vocabulary for everything from a simple alarm circuit to a microprocessor."
+          ]
+        }
+      ],
+      "callout": "Build each gate in the Logic Gates Lab, then use the Binary Number Lab to see how binary values map to decimal numbers."
+    },
+    "ohm": {
+      "level": "Beginner",
+      "time": "7 min read",
+      "tag": "",
+      "title": "Ohm’s Law Explained",
+      "lede": "One short equation ties voltage, current and resistance together, and it is the first formula every electronics student uses.",
+      "sections": [
+        {
+          "h": "The relationship",
+          "paras": [
+            "<b>Ohm’s law</b> states that for many conductors, the current through them is proportional to the voltage across them: <b>V = I × R</b>. Voltage is measured in volts (V), current in amperes (A), and resistance in ohms (Ω). The constant of proportionality is the resistance, which is a property of the component.",
+            "Ohm’s law is an approximation that holds for a wide range of materials at constant temperature. Some components, such as diodes and transistors, do not obey it, which is why they need the more detailed models in the later articles."
+          ]
+        },
+        {
+          "h": "Three ways to use it",
+          "paras": [
+            "Rearranged, the law gives I = V ÷ R and R = V ÷ I. Use the first to find the current, the second to find the resistance you need, and the third to find the voltage across a known resistor.",
+            "Worked example: a 12 V supply connected to a 100 Ω resistor carries I = 12 ÷ 100 = 0.12 A, or 120 mA. The resistor needs R = 12 ÷ 0.12 = 100 Ω, so the three forms agree."
+          ]
+        },
+        {
+          "h": "Power and heating",
+          "paras": [
+            "Electrical power is P = V × I, measured in watts. Combining it with Ohm’s law gives P = I²R and P = V²/R, which are often more convenient. The power in the 100 Ω example is 12 × 0.12 = 1.44 W.",
+            "Power becomes heat in the resistor. Choose a resistor with a rating comfortably above the calculated power, usually at least double, so it does not overheat. In this example a 2 W part is the sensible choice."
+          ]
+        },
+        {
+          "h": "Ohm’s law in a real circuit",
+          "paras": [
+            "Suppose you want to limit an LED that needs 20 mA and drops 2 V, powered from 9 V. The resistor must drop 9 − 2 = 7 V at 20 mA, so R = 7 ÷ 0.02 = 350 Ω. The nearest standard value is 330 Ω, which gives about 21 mA.",
+            "This sort of calculation is the everyday work of an electronics engineer."
+          ]
+        }
+      ],
+      "callout": "Change the voltage and resistance in the Ohm’s Law Lab and check each result against the formulas in this article."
+    },
+    "resistor": {
+      "level": "Beginner",
+      "time": "8 min read",
+      "tag": "",
+      "title": "Resistors and Color Codes",
+      "lede": "Resistors are the most common components in any circuit. Learning to read their bands and choose standard values is a skill you will use constantly.",
+      "sections": [
+        {
+          "h": "What resistors do",
+          "paras": [
+            "A <b>resistor</b> opposes the flow of current and converts electrical energy into heat. Engineers use resistors to limit current to LEDs, to divide voltages, to pull signal lines to a known level, and to set the timing of oscillators and filters.",
+            "Resistors are described by three numbers: the resistance (ohms), the tolerance (how far the true value may differ from the marked value), and the power rating (how much heat it can safely dissipate)."
+          ]
+        },
+        {
+          "h": "Reading a four-band code",
+          "paras": [
+            "Most through-hole resistors print their value as colored bands. The first two bands are digits, the third is a multiplier, and the fourth is tolerance. The digit colors are black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, gray 8, and white 9. Multipliers use the same colors as powers of ten. Gold means ±5% tolerance and silver means ±10%.",
+            "Worked example: yellow, violet, orange, gold reads as 47 × 10³ = 47,000 Ω, or 47 kΩ, with ±5% tolerance."
+          ]
+        },
+        {
+          "h": "Standard values and the E series",
+          "paras": [
+            "Manufacturers do not make every resistance value. They use standard series so that neighbouring values overlap within their tolerance. The E12 series, with 12 values per decade (1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2), covers ±10% tolerance parts. The E24 series, with 24 values, covers ±5% parts.",
+            "If a calculation gives 500 Ω, choose 470 Ω or 560 Ω from E12, depending on whether a slightly lower or higher current is acceptable."
+          ]
+        },
+        {
+          "h": "The voltage divider",
+          "paras": [
+            "Two resistors in series divide a voltage. The output taken between them is V<sub>out</sub> = V<sub>in</sub> × R<sub>2</sub> ÷ (R<sub>1</sub> + R<sub>2</sub>). With V<sub>in</sub> = 9 V, R<sub>1</sub> = 10 kΩ and R<sub>2</sub> = 10 kΩ, the output is 4.5 V. Dividers are used to set bias voltages and to read sensors.",
+            "Remember that a divider loaded by another circuit gives a lower output than the formula predicts, because the load draws current in parallel with R<sub>2</sub>."
+          ]
+        }
+      ],
+      "callout": "Set the bands in the Resistor Lab and check the value against the E12 table in this article."
+    },
+    "capacitor": {
+      "level": "Intermediate",
+      "time": "9 min read",
+      "tag": "p",
+      "title": "Capacitors: Storing Charge",
+      "lede": "A capacitor stores energy in an electric field. It smooths power supplies, times circuits, and filters signals, and its behaviour is governed by one simple exponential curve.",
+      "sections": [
+        {
+          "h": "Charge, voltage and capacitance",
+          "paras": [
+            "A <b>capacitor</b> is two conductors separated by an insulator. When a voltage is applied, one plate collects positive charge and the other collects an equal negative charge. The ratio of charge to voltage is the <b>capacitance</b>: C = Q ÷ V, measured in farads (F). Practical values range from picofarads to millifarads.",
+            "The energy stored is E = ½CV². Doubling the voltage quadruples the energy, which is why high-voltage capacitors can be dangerous even when disconnected."
+          ]
+        },
+        {
+          "h": "Charging through a resistor",
+          "paras": [
+            "Connect a resistor R in series with a capacitor C to a voltage source V and the capacitor voltage rises along an exponential curve: V<sub>C</sub>(t) = V(1 − e<sup>−t/RC</sup>). The product <b>τ = RC</b> is the time constant. After one τ the capacitor has reached about 63% of the supply, after 3τ about 95%, and after 5τ it is effectively full.",
+            "Worked example: R = 10 kΩ and C = 100 µF give τ = 1 s. A 9 V supply charges the capacitor to about 5.7 V after one second and to about 8.6 V after two seconds."
+          ]
+        },
+        {
+          "h": "Discharging",
+          "paras": [
+            "When the source is removed and the capacitor discharges through the resistor, the voltage falls as V<sub>C</sub>(t) = V<sub>0</sub>e<sup>−t/RC</sup>. The same time constant governs both processes, so a circuit that charges in 5 seconds also discharges in about 5 seconds.",
+            "Capacitor types matter. Ceramic capacitors are small and stable, electrolytic capacitors give large values but are polarised and must be connected the right way round, and film capacitors are accurate and robust."
+          ]
+        },
+        {
+          "h": "Capacitors in real circuits",
+          "paras": [
+            "Decoupling capacitors sit next to microchips to supply short bursts of current when the chip switches, keeping the supply voltage steady. Power supply smoothing capacitors fill in the gaps between rectified peaks. Timing circuits, such as the 555 timer, rely on the charge and discharge curve to set their frequency.",
+            "Because a capacitor blocks DC once charged but passes AC, it is also used to couple one amplifier stage to the next without passing the DC bias."
+          ]
+        }
+      ],
+      "callout": "Set R and C in the Capacitor Lab and check the charging curve against the τ values in this article."
+    },
+    "ic555": {
+      "level": "Intermediate",
+      "time": "10 min read",
+      "tag": "p",
+      "title": "The 555 Timer Explained",
+      "lede": "Introduced in the early 1970s, the 555 is one of the most widely used integrated circuits ever made. It turns a resistor, a capacitor and a few pins into a timer or oscillator.",
+      "sections": [
+        {
+          "h": "What is inside",
+          "paras": [
+            "The <b>555 timer</b> combines two comparators, a set-reset flip-flop, a discharge transistor, and a resistor divider. The divider sets two reference levels at one third and two thirds of the supply voltage. The comparators watch the timing capacitor against these levels and switch the flip-flop accordingly.",
+            "This small internal structure is why the chip is so versatile: the same eight pins can be wired as a monostable one-shot, an astable oscillator, or a modulator."
+          ]
+        },
+        {
+          "h": "Astable mode: a square-wave oscillator",
+          "paras": [
+            "In astable mode the capacitor charges through R1 and R2 towards two thirds of the supply, then discharges through R2 to one third. Each half of the cycle sets the output high or low. The high time is t<sub>H</sub> = 0.693 × (R1 + R2) × C, and the low time is t<sub>L</sub> = 0.693 × R2 × C.",
+            "The frequency is f = 1.44 ÷ ((R1 + 2R2) × C). Because the charge path includes R1 but the discharge path does not, the output is always high for longer than it is low, so the duty cycle is always above 50%. It approaches 50% only when R2 is much larger than R1."
+          ]
+        },
+        {
+          "h": "Monostable mode: a one-shot pulse",
+          "paras": [
+            "In monostable mode a trigger pulse starts a single output pulse of fixed width. The width is t = 1.1 × R × C. This is useful for turning a button press into a clean, timed pulse, or for creating a delay before an action."
+          ]
+        },
+        {
+          "h": "A worked design",
+          "paras": [
+            "Suppose you want a 1 Hz blinking LED with a 50% duty cycle. Choose C = 10 µF. Solving f = 1.44 ÷ ((R1 + 2R2) × C) with R1 small compared to R2 gives R2 ≈ 70 kΩ. Practical designs add a diode across R2 so that the duty cycle can be pushed closer to 50%.",
+            "Worked check: R1 = 10 kΩ, R2 = 10 kΩ, C = 100 nF gives f = 1.44 ÷ (30 kΩ × 100 nF) = 480 Hz, with a high time of 0.693 × 20 kΩ × 100 nF ≈ 1.4 ms."
+          ]
+        }
+      ],
+      "callout": "Set R1 = 10 kΩ, R2 = 10 kΩ and C = 100 nF in the Integrated Circuit Lab to reproduce the 480 Hz example above."
+    },
+    "cmos": {
+      "level": "Advanced",
+      "time": "11 min read",
+      "tag": "p",
+      "title": "How a CMOS Inverter Works",
+      "lede": "The CMOS inverter is the simplest complete digital circuit and the basis of nearly every modern chip. Two transistors, one of each polarity, are enough to build it.",
+      "sections": [
+        {
+          "h": "Complementary pairs",
+          "paras": [
+            "A <b>CMOS</b> (complementary metal-oxide-semiconductor) inverter stacks a PMOS transistor above an NMOS transistor between the supply V<sub>DD</sub> and ground. Their gates are tied together to form the input, and their drains are tied together to form the output.",
+            "When the input is low, the PMOS is on and connects the output to V<sub>DD</sub>, so the output is high. When the input is high, the NMOS is on and connects the output to ground, so the output is low. Exactly one transistor conducts in either state, which is the key to CMOS."
+          ]
+        },
+        {
+          "h": "The switching threshold",
+          "paras": [
+            "The output swings from high to low as the input passes a threshold of roughly V<sub>DD</sub> ÷ 2 for a symmetric design. Near that point both transistors conduct, and the output changes quickly. The plot of output against input is called the transfer curve. An ideal inverter has a steep, centred transition, which gives it strong noise margins.",
+            "Worked example: with V<sub>DD</sub> = 3.3 V, the threshold is about 1.65 V. An input of 0.5 V gives an output near 3.3 V, and an input of 2.8 V gives an output near 0 V."
+          ]
+        },
+        {
+          "h": "Why it uses so little power",
+          "paras": [
+            "In a steady state one transistor is always off, so almost no current flows from V<sub>DD</sub> to ground. Static power is tiny. Power is consumed mainly while the output switches, when the load capacitance must be charged and discharged. The dynamic power is roughly P ≈ C × V<sub>DD</sub>² × f, where C is the load capacitance and f the switching frequency.",
+            "This is why processors slow their clocks or reduce voltage when idle: power falls with the square of the supply voltage."
+          ]
+        },
+        {
+          "h": "From one inverter to a chip",
+          "paras": [
+            "Fabrication builds these transistors on silicon by repeating steps: growing oxide layers, patterning them with photolithography, doping regions with ions, and depositing metal interconnects. Modern transistors are only a few nanometres in critical dimensions. Gates such as NAND and NOR are built from the same complementary pattern, with series and parallel arrangements of the two transistor types.",
+            "Understanding the inverter gives you the foundation for reading any digital circuit diagram."
+          ]
+        }
+      ],
+      "callout": "Use the VLSI Lab to watch the PMOS and NMOS turn on and off and to see the transfer curve cross VDD ÷ 2."
+    }
+  };
+
+  var params = new URLSearchParams(window.location.search);
+  var a = ARTICLES[params.get('a')] || ARTICLES.semiconductor;
+
+  var LAB_NAMES = ["Semiconductor Lab", "AC & DC Lab", "Diode Lab", "Transistor Lab", "Digital Electronics Lab", "Logic Gates Lab", "Binary Number Lab", "Integrated Circuit Lab", "VLSI Lab", "Microprocessor Lab", "Ohm’s Law Lab", "Resistor Lab", "Capacitor Lab"];
+  var LAB_FOR = {"semiconductor": 0, "acdc": 1, "ohm": 10, "resistor": 11, "diode": 2, "transistor": 3, "logic": 5, "ic555": 7, "capacitor": 12, "cmos": 8};
+  var key = ARTICLES[params.get('a')] ? params.get('a') : 'semiconductor';
+  var labBtn = document.getElementById('labBtn');
+  if (LAB_FOR[key] !== undefined) {
+    labBtn.href = 'virtual_lab.html?lab=' + LAB_FOR[key];
+    labBtn.textContent = 'Open the ' + LAB_NAMES[LAB_FOR[key]] + ' →';
+  }
+
+  document.title = a.title + ' · ElectroLearn';
+  document.getElementById('level').textContent = a.level;
+  document.getElementById('level').className = 'tag' + (a.tag ? ' ' + a.tag : '');
+  document.getElementById('readTime').textContent = a.time;
+  document.getElementById('title').textContent = a.title;
+  document.getElementById('lede').textContent = a.lede;
+
+  var html = '';
+  a.sections.forEach(function (s) {
+    html += '<h2>' + s.h + '</h2>';
+    s.paras.forEach(function (p) { html += '<p>' + p + '</p>'; });
+  });
+  html += '<div class="callout"><div class="label">Key takeaway</div><p>' + a.callout + '</p></div>';
+  document.getElementById('body').innerHTML = html;
+
+  window.addEventListener('scroll', function () {
+    var h = document.documentElement;
+    var pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+  });
+</script>
+</body>
+</html>
